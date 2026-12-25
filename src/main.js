@@ -800,11 +800,11 @@ function shoot(){
     return;
   }
   if(form==='jaguar'){
-    if(now-lastShot<3000)return;
+    if(now-lastShot<1000)return;
     lastShot=now;
     const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
     const start=player.position.clone().add(new THREE.Vector3(0,1.25,0)).addScaledVector(forward,1.85);
-    const shell=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),new THREE.MeshStandardMaterial({color:0xff3b18,emissive:0x771100,emissiveIntensity:1.4,roughness:.35}));
+    const shell=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),new THREE.MeshStandardMaterial({color:0xff3b18,emissive:0x771100,emissiveIntensity:1.4,roughness:.35}));
     shell.position.copy(start);scene.add(shell);
     const radius=3+weaponLevel*1.25;
     bullets.push({mesh:shell,userData:{dir:forward,life:1.8,damage:6,owner:'p1',rocket:true,radius}});
@@ -1183,9 +1183,9 @@ function shootPlayer2(){
     return;
   }
   if(player2Form==='jaguar'){
-    if(now-player2LastShot<3000)return;
+    if(now-player2LastShot<1000)return;
     player2LastShot=now;
-    const shell=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),new THREE.MeshStandardMaterial({color:0xff3b18,emissive:0x771100,emissiveIntensity:1.4,roughness:.35}));
+    const shell=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),new THREE.MeshStandardMaterial({color:0xff3b18,emissive:0x771100,emissiveIntensity:1.4,roughness:.35}));
     shell.position.copy(start);scene.add(shell);
     const radius=3+weaponLevel*1.25;
     bullets.push({mesh:shell,userData:{dir:forward,life:1.8,damage:6,owner:'p2',rocket:true,radius}});

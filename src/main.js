@@ -15,7 +15,7 @@ app.innerHTML=`<style>
 .touchBtn{border:1px solid rgba(230,179,90,.6);background:rgba(12,13,11,.86);color:#f0c574;text-align:center;font-weight:900;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.4)}.reload,.bomb,.change{width:44px;height:44px;bottom:max(144px,calc(env(safe-area-inset-bottom) + 144px));padding:0;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.05;font-size:8px}.reload{right:max(6px,calc(env(safe-area-inset-right) + 6px));border-color:rgba(218,208,186,.5);color:#e6dfd0}.bomb{right:max(54px,calc(env(safe-area-inset-right) + 54px));border-color:rgba(230,150,70,.75);color:#f6c27a}.change{right:max(102px,calc(env(safe-area-inset-right) + 102px));border-color:rgba(125,170,190,.7);color:#b9d8e4}.bomb b,.change b{font-size:7.5px;letter-spacing:.2px}.bomb span,.change span{font-size:9.5px;color:#fff;margin-top:2px}.bomb.cooling,.change.cooling{opacity:.6;border-color:#8b7a5c;color:#c4b28f;background:#11130ff0}.bomb.empty{opacity:.45}.touchBtn:active{transform:scale(.94)}
 @media(max-width:700px),(pointer:coarse){.card h1{font-size:40px}.bottom{left:14px;bottom:156px;width:210px}.top{left:14px;right:14px}.weapons{display:none}.brand{font-size:11px}.mission{display:block}.weapon{padding:8px}.controls{display:none}#touch{display:block}.ammo{font-size:20px}.score{font-size:18px}.card{padding:22px}.card p{font-size:14px}.bottom{padding-bottom:env(safe-area-inset-bottom)}}
 @media(max-height:500px){.card h1{font-size:34px}.card p{margin:8px}.bottom{bottom:130px}.stick{width:94px;height:94px}.stick:after{width:38px;height:38px;margin:-19px 0 0 -19px}.reload,.bomb,.change{bottom:max(126px,calc(env(safe-area-inset-bottom) + 126px))}}
-</style><div id="hud"><div class="top"><div class="brand"><b>IL MIO PROD È</b> GHEY</div><div class="mission">ONDATA <span id="waveNum">1</span> / 5<br><span class="score" id="score">000000</span></div></div><div class="wave" id="waveText">SETTORE SICURO</div><div id="cross"></div><div class="bottom"><div class="healthLabel"><span>SALUTE</span><span id="hpText">100</span></div><div class="bar"><div class="fill" id="hpFill"></div></div><div class="ammo" id="ammo">30 <span>/ 180</span></div></div><div class="weapons"><div class="weapon active" id="w1">01 CARABINA</div><div class="weapon" id="w2">02 ROTAIA</div><div class="weapon" id="w3" style="display:none">03 TRIADE</div></div><div id="touch"><div class="playerControls" id="p1Controls"><div class="stick" id="moveStick" style="left:20px"></div><div class="stick" id="aimStick" style="right:20px"></div><div class="touchBtn reload" id="mobileReload">RIC.</div><div class="touchBtn change" id="mobileChange"><b>CAMBIA</b><span id="changeTimer">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb"><b id="actionLabel">BOMBA</b><span id="bombTimer">PRONTO</span></div></div><div class="playerControls" id="p2Controls" style="display:none"><div class="stick" id="moveStick2" style="left:20px"></div><div class="stick" id="aimStick2" style="right:20px"></div><div class="touchBtn reload" id="mobileReload2">RIC.</div><div class="touchBtn change" id="mobileChange2"><b>CAMBIA</b><span id="changeTimer2">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb2"><b>AZIONE</b><span id="bombTimer2">PRONTO</span></div></div></div><div id="damage"></div></div><div id="panel"><div class="card"><div class="eyebrow">ZONA DI GUERRA FITTIZIA / AZIONE TATTICA REALISTICA</div><h1>il mio prod<br>è ghey</h1><p id="panelSubtitle">scegli il tuo animale interiore :)</p><div id="modeSelect"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="modeChoice" data-mode="singleplayer">SINGLEPLAYER</button><button type="button" class="modeChoice" data-mode="offline">MULTIPLAYER OFFLINE</button></div></div><div id="avatarSelect" style="display:none"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="charChoice" data-char="jaguar">JAGUAR</button><button type="button" class="charChoice" data-char="kangaroo">CANGURO</button><button type="button" class="charChoice" data-char="human">UMANO</button></div><button id="modeBack" class="panelBack" type="button">← MODALITÀ</button></div><div class="controls">WASD MUOVI &nbsp;•&nbsp; MOUSE MIRA / SPARA &nbsp;•&nbsp; SPAZIO SCATTO &nbsp;• R RICARICA &nbsp;• B AZIONE &nbsp;• C CAMBIA &nbsp;• -Z MIRARE / SPARARE</div></div></div>`;
+</style><div id="hud"><div class="top"><div class="brand"><b>IL MIO PROD È</b> GHEY</div><div class="mission">ONDATA <span id="waveNum">1</span> / 5<br><span class="score" id="score">000000</span></div></div><div class="wave" id="waveText">SETTORE SICURO</div><div id="cross"></div><div class="bottom"><div class="healthLabel"><span>SALUTE</span><span id="hpText">100</span></div><div class="bar"><div class="fill" id="hpFill"></div></div><div class="ammo" id="ammo">30 <span>/ 180</span></div></div><div class="weapons"><div class="weapon active" id="w1">01 CARABINA</div><div class="weapon" id="w2">02 ROTAIA</div><div class="weapon" id="w3" style="display:none">03 TRIADE</div></div><div id="touch"><div class="playerControls" id="p1Controls"><div class="stick" id="moveStick" style="left:20px"></div><div class="stick" id="aimStick" style="right:20px"></div><div class="touchBtn reload" id="mobileReload">RIC.</div><div class="touchBtn change" id="mobileChange"><b>CAMBIA</b><span id="changeTimer">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb"><b id="actionLabel">BOMBA</b><span id="bombTimer">PRONTO</span></div></div><div class="playerControls" id="p2Controls" style="display:none"><div class="stick" id="moveStick2" style="left:20px"></div><div class="stick" id="aimStick2" style="right:20px"></div><div class="touchBtn reload" id="mobileReload2">RIC.</div><div class="touchBtn change" id="mobileChange2"><b>CAMBIA</b><span id="changeTimer2">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb2"><b>AZIONE</b><span id="bombTimer2">PRONTO</span></div></div></div><div id="damage"></div></div><div id="panel"><div class="card"><div class="eyebrow">ZONA DI GUERRA FITTIZIA / AZIONE TATTICA REALISTICA</div><h1>il mio prod<br>è ghey</h1><p id="panelSubtitle">scegli il tuo animale interiore :)</p><div id="modeSelect"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="modeChoice" data-mode="singleplayer">SINGLEPLAYER</button><button type="button" class="modeChoice" data-mode="offline">MULTIPLAYER OFFLINE</button></div></div><div id="avatarSelect" style="display:none"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="charChoice" data-char="lexus">LEXUS</button><button type="button" class="charChoice" data-char="jaguar">JAGUAR</button><button type="button" class="charChoice" data-char="kangaroo">CANGURO</button><button type="button" class="charChoice" data-char="human">PISCIO VIOLA</button></div><button id="modeBack" class="panelBack" type="button">← MODALITÀ</button></div><div class="controls">WASD MUOVI &nbsp;•&nbsp; MOUSE MIRA / SPARA &nbsp;•&nbsp; SPAZIO SCATTO &nbsp;• R RICARICA &nbsp;• B AZIONE &nbsp;• C CAMBIA &nbsp;• -Z MIRARE / SPARARE</div></div></div>`;
 
 const isTouchLayout=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=700;
 const coarse=matchMedia('(pointer:coarse)').matches;
@@ -557,7 +557,7 @@ function makeRooLeg(s){
 }
 makeRooLeg(-1);makeRooLeg(1);
 
-const human=new THREE.Group();human.visible=false;avatar.add(human);
+const human=new THREE.Group();human.visible=false;human.name='Piscio Viola';avatar.add(human);
 const humanSkinMat=new THREE.MeshStandardMaterial({color:0xb98a64,roughness:.78,metalness:.02});
 const humanShirtMat=new THREE.MeshStandardMaterial({color:0x4b4b55,roughness:.72,metalness:.08});
 const humanPantMat=new THREE.MeshStandardMaterial({color:0x25272a,roughness:.82,metalness:.05});
@@ -573,6 +573,21 @@ for(const s of [-1,1]){
   addMesh(human,new THREE.CapsuleGeometry(.105,.48,5,8),humanShirtMat,s*.58,1.02,-.28,.75,0,s*.18);
   addMesh(human,new THREE.CapsuleGeometry(.16,.58,5,8),humanPantMat,s*.24,.58,.05,-.08,0,0);
   addMesh(human,new THREE.BoxGeometry(.34,.18,.55),humanShoesMat,s*.24,.12,-.1);
+}
+
+const lexus=new THREE.Group();lexus.visible=false;lexus.name='Lexus';avatar.add(lexus);
+const lexusSkinMat=new THREE.MeshStandardMaterial({color:0xc69a72,roughness:.72,metalness:.02});
+const lexusJacketMat=new THREE.MeshStandardMaterial({color:0xd56a20,roughness:.58,metalness:.18,emissive:0x351005,emissiveIntensity:.15});
+const lexusDarkMat=new THREE.MeshStandardMaterial({color:0x241a16,roughness:.65,metalness:.18});
+addMesh(lexus,new THREE.CapsuleGeometry(.43,.74,7,12),lexusJacketMat,0,1.28,.05,0,0,0);
+addMesh(lexus,new THREE.SphereGeometry(.35,14,10),lexusSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
+addMesh(lexus,new THREE.SphereGeometry(.365,14,10),lexusDarkMat,0,2.25,-.07,0,0,0).scale.set(.92,.32,.92);
+for(const s of [-1,1]){
+  addMesh(lexus,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
+  addMesh(lexus,new THREE.CapsuleGeometry(.115,.58,5,8),lexusSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
+  addMesh(lexus,new THREE.CapsuleGeometry(.105,.48,5,8),lexusJacketMat,s*.58,1.02,-.28,.75,0,s*.18);
+  addMesh(lexus,new THREE.CapsuleGeometry(.16,.58,5,8),lexusDarkMat,s*.24,.58,.05,-.08,0,0);
+  addMesh(lexus,new THREE.BoxGeometry(.34,.18,.55),lexusDarkMat,s*.24,.12,-.1);
 }
 
 {
@@ -654,8 +669,8 @@ const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLA
 let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefreshAt=0,jumpState={active:false,t:0,duration:.62,start:null,end:null};
 let dashReadyAt=0,shake=0,fxLightTime=0,fxLightMax=.4,fxLightPeak=0,reloadToken=0;
 let walkPhase=0,movingAmt=0,selectedMode='singleplayer',selectedChar='jaguar';
-const allies=[],flags=[],glassProjectiles=[];
-const HUMAN_ACTION_COOLDOWN=15000,HUMAN_ALLY_DURATION=10000;
+const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[];
+const HUMAN_ACTION_COOLDOWN=15000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=18000,LEXUS_CRATE_DURATION=8000,LEXUS_CRATE_RADIUS=2.8;
 const glassPurpleMat=new THREE.MeshPhysicalMaterial({color:0xb98cff,transparent:true,opacity:.72,roughness:.12,metalness:.05,transmission:.25});
 const liquidPurpleMat=new THREE.MeshStandardMaterial({color:0x6f32ba,emissive:0x35106b,emissiveIntensity:.8,roughness:.25,metalness:.15});
 const allyMat=new THREE.MeshStandardMaterial({color:0x9f74ff,roughness:.55,metalness:.18});
@@ -721,6 +736,18 @@ function clearExplosions(){for(const ex of explosions){scene.remove(ex.blast,ex.
 
 function shoot(){
   if(!running||reloading)return;
+  if(form==='lexus'){
+    const now=performance.now();if(now-lastShot<140)return;
+    lastShot=now;
+    const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
+    const start=player.position.clone().add(new THREE.Vector3(.28,1.42,0)).addScaledVector(forward,1.35);
+    const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));
+    fireball.position.copy(start);scene.add(fireball);
+    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now});
+    const fm=new THREE.SpriteMaterial({map:flashTex,color:0xff681f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
+    const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(.9);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.06,maxLife:.06,maxScale:.9});
+    return;
+  }
   if(form==='human'){
     const now=performance.now();if(now-lastShot<150)return;
     lastShot=now;
@@ -811,12 +838,9 @@ function updateChangeHUD(){
 function changeForm(){
   if(!running)return;const now=performance.now();if(now<changeReadyAt)return;
   changeReadyAt=now+CHANGE_COOLDOWN;
-  if(selectedChar==='human'){
-    form='human';
-  }else{
-    form=form==='jaguar'?'kangaroo':'jaguar';
-  }
-  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';
+  const forms=['jaguar','kangaroo','human','lexus'];
+  const i=forms.indexOf(form);form=forms[(i+1)%forms.length];
+  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';
   jumpState.active=false;avatar.position.y=0;jumpRefreshAt=0;if(form==='kangaroo')jumpCharges=JUMP_MAX;
   updateActionHUD();updateChangeHUD();
 }
@@ -909,7 +933,19 @@ function deployHumanFlag(){
     scene.add(ally);allies.push(ally);
   }
 }
-function useAction(){if(!running)return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else detonateBomb();}
+function deployLexusCrate(){
+  if(!running||form!=='lexus')return;
+  const now=performance.now();if(now<bombReadyAt)return;bombReadyAt=now+LEXUS_ACTION_COOLDOWN;updateActionHUD();
+  const crate=new THREE.Group();crate.position.set(player.position.x,.06,player.position.z);crate.rotation.y=player.rotation.y;
+  const wood=new THREE.MeshStandardMaterial({color:0x8f4e25,roughness:.78,metalness:.12});
+  const metal=new THREE.MeshStandardMaterial({color:0x303139,roughness:.48,metalness:.72});
+  addMesh(crate,new THREE.BoxGeometry(1.55,.95,1.55),wood,0,.48,0,false,false,false,false);
+  for(const y of [.12,.84])addMesh(crate,new THREE.BoxGeometry(1.62,.09,1.62),metal,0,y,0,false,false,false,false);
+  for(const x of [-.72,.72])for(const z of [-.72,.72])addMesh(crate,new THREE.BoxGeometry(.08,.98,.08),metal,x,.49,z,false,false,false,false);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(LEXUS_CRATE_RADIUS-.12,LEXUS_CRATE_RADIUS,32),new THREE.MeshBasicMaterial({color:0xff7a28,transparent:true,opacity:.52,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;crate.add(ring);
+  scene.add(crate);lexusCrates.push({mesh:crate,expires:now+LEXUS_CRATE_DURATION,nextDamage:now+500,x:crate.position.x,z:crate.position.z,ring});
+}
+function useAction(){if(!running)return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else detonateBomb();}
 function clearEffects(){
   clearExplosions();clearPoops();
   for(const s of smokes){scene.remove(s.sprite);s.sprite.material.dispose();}smokes=[];
@@ -963,10 +999,10 @@ const moveStick2=document.getElementById('moveStick2'),aimStick2=document.getEle
 const moveState2={x:0,y:0,id:null},aimState2={x:0,y:0,id:null};
 bindStick(moveStick2,moveState2);bindStick(aimStick2,aimState2);
 document.getElementById('mobileReload').addEventListener('pointerdown',e=>{e.preventDefault();reload();});
-document.getElementById('mobileBomb').addEventListener('pointerdown',e=>{e.preventEvent();useAction();});
+document.getElementById('mobileBomb').addEventListener('pointerdown',e=>{e.preventDefault();useAction();});
 document.getElementById('mobileChange').addEventListener('pointerdown',e=>{e.preventDefault();changeForm();});
 document.getElementById('mobileReload2').addEventListener('pointerdown',e=>{e.preventDefault();player2Reload();});
-document.getElementById('mobileBomb2').addEventListener('pointerdown',e=>{e.preventDefault();if(player2Form==='human'){}else dropPoop(player2.position.x,player2.position.z);});
+document.getElementById('mobileBomb2').addEventListener('pointerdown',e=>{e.preventDefault();if(player2Form==='kangaroo'){dropPoop(player2.position.x,player2.position.z);}else if(player2Form==='human'){deployHumanFlagP2();}else if(player2Form==='lexus'){deployLexusCrateP2();}else detonateBombP2();});
 document.getElementById('mobileChange2').addEventListener('pointerdown',e=>{e.preventDefault();changePlayer2Form();});
 
 function dash(){
@@ -985,7 +1021,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Space')dash();
   if(selectedMode==='offline'&&e.code==='KeyK')changePlayer2Form();
   if(selectedMode==='offline'&&e.code==='KeyN')shootPlayer2();
-  if(selectedMode==='offline'&&e.code==='KeyM'){dropPoop(player2.position.x,player2.position.z);}
+  if(selectedMode==='offline'&&e.code==='KeyM'){if(player2Form==='kangaroo')dropPoop(player2.position.x,player2.position.z);else if(player2Form==='human')deployHumanFlagP2();else if(player2Form==='lexus')deployLexusCrateP2();else detonateBombP2();}
   if(selectedMode==='offline'&&e.code==='KeyJ')player2Reload();
   if(e.code==='Digit1'||e.code==='Digit2'){
     if(kills>=10){weapon=2;updateHUD();}else{weapon=e.code==='Digit1'?0:1;ammo=weapon?12:30;reserve=weapon?60:180;reloading=false;updateHUD();}
@@ -995,9 +1031,31 @@ window.addEventListener('keyup',e=>keys[e.code]=false);
 
 function changePlayer2Form(){
   if(!running)return;
-  player2Form=player2Form==='jaguar'?'kangaroo':'jaguar';
+  const forms=['jaguar','kangaroo','human','lexus'];
+  const i=forms.indexOf(player2Form);player2Form=forms[(i+1)%forms.length];
   const kids=[...avatar2.children];
-  kids.forEach((g,i)=>g.visible=i===0?player2Form==='jaguar':i===1?player2Form==='kangaroo':false);
+  kids.forEach((g,i)=>g.visible=i===0?player2Form==='jaguar':i===1?player2Form==='kangaroo':i===2?player2Form==='human':i===3?player2Form==='lexus':false);
+}
+let player2BombReadyAt=0;
+function deployHumanFlagP2(){
+  const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+HUMAN_ACTION_COOLDOWN;
+  const base=player2.position.clone();
+  const flag=new THREE.Group();const pole=new THREE.MeshStandardMaterial({color:0xb6a889,roughness:.28,metalness:.72});
+  addMesh(flag,new THREE.CylinderGeometry(.035,.045,2.15,12),pole,0,1.075,0,false,false,false,false);
+  const colors=[0xffd21f,0x193ed0,0xd71920],clothParts=[];
+  for(let row=0;row<3;row++)for(let col=0;col<8;col++){const mat=new THREE.MeshStandardMaterial({color:colors[row],roughness:.82,side:THREE.DoubleSide});const cloth=new THREE.Mesh(new THREE.PlaneGeometry(.13,.31),mat);cloth.position.set(.085+col*.125,1.82-row*.31,0);cloth.userData={col,row,baseX:cloth.position.x};clothParts.push(cloth);flag.add(cloth);} 
+  flag.position.copy(base);flag.position.y=.02;scene.add(flag);flags.push({mesh:flag,expires:now+HUMAN_ALLY_DURATION,clothParts,deployAt:now});
+}
+function deployLexusCrateP2(){
+  const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+LEXUS_ACTION_COOLDOWN;
+  const crate=new THREE.Group();crate.position.set(player2.position.x,.06,player2.position.z);const wood=new THREE.MeshStandardMaterial({color:0x8f4e25,roughness:.78,metalness:.12}),metal=new THREE.MeshStandardMaterial({color:0x303139,roughness:.48,metalness:.72});
+  addMesh(crate,new THREE.BoxGeometry(1.55,.95,1.55),wood,0,.48,0,false,false,false,false);for(const y of [.12,.84])addMesh(crate,new THREE.BoxGeometry(1.62,.09,1.62),metal,0,y,0,false,false,false,false);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(LEXUS_CRATE_RADIUS-.12,LEXUS_CRATE_RADIUS,32),new THREE.MeshBasicMaterial({color:0xff7a28,transparent:true,opacity:.52,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;crate.add(ring);scene.add(crate);lexusCrates.push({mesh:crate,expires:now+LEXUS_CRATE_DURATION,nextDamage:now+500,x:crate.position.x,z:crate.position.z,ring});
+}
+function detonateBombP2(){
+  const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+BOMB_COOLDOWN;
+  spawnExplosionVisual(player2.position.x,player2.position.z,BOMB_RADIUS,'bomb');
+  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.position.distanceTo(player2.position)<=BOMB_RADIUS){if(hurtEnemy(e,BOMB_DAMAGE)){scene.remove(e);enemies.splice(i,1);onEnemyKilled();}}}updateHUD();
 }
 function player2Reload(){
   if(!running||player2Reloading||player2Ammo>=30)return;
@@ -1005,16 +1063,32 @@ function player2Reload(){
   setTimeout(()=>{if(running){player2Ammo=30;player2Reloading=false;}},850);
 }
 function shootPlayer2(){
-  if(!running||player2Reloading)return;
-  const now=performance.now();if(now-player2LastShot<175)return;
-  if(player2Ammo<=0){player2Reload();return;}
-  player2LastShot=now;player2Ammo--;
+  if(!running)return;
+  const now=performance.now();if(now-player2LastShot<(player2Form==='lexus'?140:175))return;
   const base=player2.rotation.y;
   const forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
-  const start=player2.position.clone().add(new THREE.Vector3(0,1.25,0)).addScaledVector(forward,1.45);
+  const start=player2.position.clone().add(new THREE.Vector3(.28,1.42,0)).addScaledVector(forward,1.35);
+  if(player2Form==='lexus'){
+    player2LastShot=now;
+    const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));
+    fireball.position.copy(start);scene.add(fireball);
+    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now,owner:'p2'});
+    return;
+  }
+  if(player2Form==='human'){
+    player2LastShot=now;
+    const cup=new THREE.Group();
+    addMesh(cup,new THREE.CylinderGeometry(.12,.09,.28,10),glassPurpleMat,0,0,0,false,false,false,false);
+    addMesh(cup,new THREE.CylinderGeometry(.09,.09,.16,10),liquidPurpleMat,0,-.02,0,false,false,false,false);
+    cup.position.copy(start);scene.add(cup);glassProjectiles.push({mesh:cup,dir:forward.clone(),life:1.8,speed:11,damage:2,owner:'p2'});
+    return;
+  }
+  if(player2Reloading)return;
+  if(player2Ammo<=0){player2Reload();return;}
+  player2LastShot=now;player2Ammo--;
   const bullet=new THREE.Mesh(bulletGeo,bulletMat);
   bullet.quaternion.setFromUnitVectors(UP,forward);bullet.position.copy(start).addScaledVector(forward,.62);
-  bullet.userData={dir:forward,life:1.15,damage:1};scene.add(bullet);bullets.push(bullet);
+  bullet.userData={dir:forward,life:1.15,damage:1,owner:'p2'};scene.add(bullet);bullets.push(bullet);
 }
 
 document.querySelectorAll('.modeChoice').forEach(btn=>btn.addEventListener('click',()=>{
@@ -1040,17 +1114,19 @@ function startSelectedGame(){
   gameToken++;
   const p=document.getElementById('panel');p.style.display='none';
   running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;
-  form=selectedChar==='human'?'human':selectedChar==='kangaroo'?'kangaroo':'jaguar';
-  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';
+  form=selectedChar==='human'?'human':selectedChar==='lexus'?'lexus':selectedChar==='kangaroo'?'kangaroo':'jaguar';
+  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';
   jumpCharges=JUMP_MAX;jumpRefreshAt=0;jumpState.active=false;avatar.position.y=0;jaguarLegs.forEach(l=>l.rotation.x=0);rooLegs.forEach(l=>l.rotation.x=0);movingAmt=0;walkPhase=0;
   enemies.forEach(en=>scene.remove(en));enemies=[];
   for(const cup of glassProjectiles){scene.remove(cup.mesh);cup.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}glassProjectiles.length=0;
+  for(const ball of lexusFireballs)scene.remove(ball.mesh);lexusFireballs.length=0;
+  for(const crate of lexusCrates)scene.remove(crate.mesh);lexusCrates.length=0;
   for(const ally of allies)scene.remove(ally);allies.length=0;
   for(const flag of flags)scene.remove(flag.mesh);flags.length=0;
   clearEffects();reloadToken++;reloading=false;bombReadyAt=0;changeReadyAt=0;dashReadyAt=0;lastShot=0;waveTransition=false;keys={};
   player.position.set(0,0,8);player.rotation.y=0;player.userData={};
-  player2.position.set(2,0,8);player2.rotation.y=0;player2Form='jaguar';player2Ammo=30;player2Reloading=false;
-  if(avatar2.children[0])avatar2.children[0].visible=true;if(avatar2.children[1])avatar2.children[1].visible=false;if(avatar2.children[2])avatar2.children[2].visible=false;
+  player2.position.set(2,0,8);player2.rotation.y=0;player2Form=selectedChar==='human'?'human':selectedChar==='lexus'?'lexus':selectedChar==='kangaroo'?'kangaroo':'jaguar';player2Ammo=30;player2Reloading=false;player2BombReadyAt=0;
+  if(avatar2.children[0])avatar2.children[0].visible=player2Form==='jaguar';if(avatar2.children[1])avatar2.children[1].visible=player2Form==='kangaroo';if(avatar2.children[2])avatar2.children[2].visible=player2Form==='human';if(avatar2.children[3])avatar2.children[3].visible=player2Form==='lexus';
   camera.position.copy(player.position).add(cameraOffset());camera.lookAt(player.position.x,1,player.position.z);
   camera2.position.copy(player2.position).add(cameraOffset());camera2.lookAt(player2.position.x,1,player2.position.z);
   spawnWave();updateHUD();updateActionHUD();updateChangeHUD();
@@ -1113,6 +1189,20 @@ function updateEffects(dt){
     const k=f.life/f.maxLife;f.sprite.material.opacity=k;f.sprite.scale.setScalar(f.maxScale*(1+(1-k)*.35));
   }
   if(poops.length){const pt=performance.now()*.004,ps=1+Math.sin(pt)*.06;poopRingMat.opacity=.4+Math.sin(pt)*.1;for(const p of poops)p.ring.scale.setScalar(POOP_RADIUS*ps);}
+
+  const nowMs=performance.now();
+  for(let i=lexusFireballs.length-1;i>=0;i--){
+    const b=lexusFireballs[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,b.speed*dt);
+    let hit=false;
+    for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(e.position.distanceToSquared(b.mesh.position)<.38*.38){if(hurtEnemy(e,b.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}hit=true;break;}}
+    if(hit||b.life<=0){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh.material.dispose();lexusFireballs.splice(i,1);}
+  }
+  for(let i=lexusCrates.length-1;i>=0;i--){
+    const c=lexusCrates[i];
+    if(nowMs>=c.nextDamage){c.nextDamage=nowMs+650;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];const dx=e.position.x-c.x,dz=e.position.z-c.z;if(dx*dx+dz*dz<=LEXUS_CRATE_RADIUS*LEXUS_CRATE_RADIUS){if(hurtEnemy(e,1)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}}}updateHUD();}
+    const pulse=1+Math.sin(nowMs*.008)*.06;c.ring.scale.setScalar(pulse);
+    if(nowMs>=c.expires){scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});lexusCrates.splice(i,1);}
+  }
 }
 
 let lastTime=performance.now();

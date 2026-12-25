@@ -571,6 +571,9 @@ const humanShirtMat=new THREE.MeshStandardMaterial({color:0x090909,roughness:.74
 const humanPantMat=new THREE.MeshStandardMaterial({color:0x080808,roughness:.82,metalness:.04});
 const humanShoesMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.58,metalness:.12});
 const humanHairMat=new THREE.MeshStandardMaterial({color:0x090706,roughness:.96,metalness:.01});
+const humanBackpackMat=new THREE.MeshStandardMaterial({color:0x111114,roughness:.78,metalness:.08});
+const humanSharkRedMat=new THREE.MeshStandardMaterial({color:0xc81724,roughness:.65,metalness:.04});
+const humanSharkWhiteMat=new THREE.MeshStandardMaterial({color:0xf4f0df,roughness:.48,metalness:.02});
 addMesh(human,new THREE.CapsuleGeometry(.42,.72,7,12),humanShirtMat,0,1.28,.05,0,0,0);
 addMesh(human,new THREE.SphereGeometry(.35,14,10),humanSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
 // Ricci coprenti: un insieme di sfere scure avvolge capelli e parte superiore della testa.
@@ -580,6 +583,18 @@ const curlPositions=[
 ];
 for(const [x,y,z,r] of curlPositions){addMesh(human,new THREE.SphereGeometry(r,9,7),humanHairMat,x,y,z,0,0,0);}
 addMesh(human,new THREE.BoxGeometry(.28,.09,.05),humanHairMat,0,1.93,-.38);
+// Zaino nero con stampa stilizzata della faccia di uno squalo: rosso con denti bianchi.
+addMesh(human,new THREE.BoxGeometry(.82,.88,.30),humanBackpackMat,0,1.30,.34,0,0,0);
+addMesh(human,new THREE.SphereGeometry(.35,14,8),humanSharkRedMat,0,1.54,.51,0,0,0).scale.set(.82,.72,.12);
+addMesh(human,new THREE.ConeGeometry(.09,.22,8),humanSharkRedMat,-.22,1.72,.51,.18,0,-.12,false,false);
+addMesh(human,new THREE.ConeGeometry(.09,.22,8),humanSharkRedMat,.22,1.72,.51,.18,0,.12,false,false);
+addMesh(human,new THREE.BoxGeometry(.38,.10,.06),humanBackpackMat,0,1.43,.52,0,0,0);
+for(const s of [-1,1]){
+  addMesh(human,new THREE.SphereGeometry(.035,8,6),humanBackpackMat,s*.14,1.61,.62,0,0,0,false,false);
+}
+for(const x of [-.16,-.08,0,.08,.16]){
+  addMesh(human,new THREE.ConeGeometry(.035,.13,6),humanSharkWhiteMat,x,1.32,.52,0,0,Math.PI,false,false);
+}
 for(const s of [-1,1]){
   addMesh(human,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
   addMesh(human,new THREE.CapsuleGeometry(.115,.58,5,8),humanSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
@@ -596,14 +611,17 @@ addMesh(human,new THREE.CylinderGeometry(.098,.098,.16,12),humanPurpleMat,.58,.7
 
 const lexus=new THREE.Group();lexus.visible=false;lexus.name='Lexus';avatar.add(lexus);
 const lexusSkinMat=new THREE.MeshStandardMaterial({color:0xc69a72,roughness:.72,metalness:.02});
-const lexusJacketMat=new THREE.MeshStandardMaterial({color:0x77777a,roughness:.68,metalness:.08});
+const lexusJacketMat=new THREE.MeshStandardMaterial({color:0x08080a,roughness:.68,metalness:.08});
 const lexusDarkMat=new THREE.MeshStandardMaterial({color:0x171719,roughness:.72,metalness:.08});
 const lexusPantMat=new THREE.MeshStandardMaterial({color:0x66666a,roughness:.78,metalness:.05});
 addMesh(lexus,new THREE.CapsuleGeometry(.43,.74,7,12),lexusJacketMat,0,1.28,.05,0,0,0);
 addMesh(lexus,new THREE.SphereGeometry(.35,14,10),lexusSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
-addMesh(lexus,new THREE.SphereGeometry(.365,14,10),lexusDarkMat,0,2.25,-.07,0,0,0).scale.set(.92,.32,.92);
 addMesh(lexus,new THREE.SphereGeometry(.38,14,10),lexusDarkMat,0,2.12,-.05,0,0,0).scale.set(.96,.72,.96);
-addMesh(lexus,new THREE.SphereGeometry(.34,12,8),lexusDarkMat,0,2.28,-.11,0,0,0).scale.set(.98,.34,1.02);
+// Capelli raccolti in ciocche alte sopra la testa.
+addMesh(lexus,new THREE.SphereGeometry(.29,12,9),lexusDarkMat,0,2.36,-.04,0,0,0).scale.set(1,.72,.88);
+for(const [x,y,z,rot] of [[-.20,2.49,-.08,-.24],[-.08,2.56,-.11,-.08],[.06,2.58,-.10,.08],[.19,2.51,-.08,.24]]){
+  addMesh(lexus,new THREE.CapsuleGeometry(.085,.24,4,7),lexusDarkMat,x,y,z,0,0,rot);
+}
 for(const s of [-1,1]){
   addMesh(lexus,new THREE.SphereGeometry(.09,8,6),lexusDarkMat,s*.34,2.08,-.05,0,0,0);
   addMesh(lexus,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
@@ -612,11 +630,16 @@ for(const s of [-1,1]){
   addMesh(lexus,new THREE.CapsuleGeometry(.16,.58,5,8),lexusPantMat,s*.24,.58,.05,-.08,0,0);
   addMesh(lexus,new THREE.BoxGeometry(.34,.18,.55),lexusDarkMat,s*.24,.12,-.1);
 }
-// LEXUS: palla di fuoco nella mano destra.
+// LEXUS: palla di fuoco nella mano destra e scatola di cartone nell'altra.
 const lexusFireMat=new THREE.MeshStandardMaterial({color:0xff7a20,emissive:0xff3b08,emissiveIntensity:2.8,roughness:.22,metalness:.05});
 const lexusFireCoreMat=new THREE.MeshStandardMaterial({color:0xfff0a0,emissive:0xffbd3a,emissiveIntensity:3.8,roughness:.18,metalness:.02});
 addMesh(lexus,new THREE.SphereGeometry(.18,12,9),lexusFireMat,.58,.82,-.72,0,0,0);
 addMesh(lexus,new THREE.SphereGeometry(.09,10,8),lexusFireCoreMat,.58,.82,-.72,0,0,0,false,false);
+const lexusCardboardMat=new THREE.MeshStandardMaterial({color:0xb97838,roughness:.9,metalness:0});
+const lexusTapeMat=new THREE.MeshStandardMaterial({color:0xe0b66f,roughness:.82,metalness:0});
+addMesh(lexus,new THREE.BoxGeometry(.34,.30,.30),lexusCardboardMat,-.60,.78,-.57,0,0,0);
+addMesh(lexus,new THREE.BoxGeometry(.08,.31,.305),lexusTapeMat,-.60,.78,-.57,0,0,0,false,false);
+addMesh(lexus,new THREE.BoxGeometry(.34,.045,.305),lexusTapeMat,-.60,.94,-.57,0,0,0,false,false);
 
 {
   let base=new THREE.Vector3(0,.82,.55);

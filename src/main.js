@@ -1022,28 +1022,47 @@ function setElevatorMusicIntensity(intense){
   if(!elevatorNodes)return;
   const ctx=elevatorAudioContext,now=ctx.currentTime;
   elevatorNodes.master.gain.cancelScheduledValues(now);
-  elevatorNodes.master.gain.setTargetAtTime(intense?.003:.032,now,.06);
+  elevatorNodes.master.gain.setTargetAtTime(intense?.004:.075,now,.05);
 }
 function startElevatorMusic(){
   try{
     elevatorAudioContext ||= new (window.AudioContext||window.webkitAudioContext)();
     if(elevatorAudioContext.state==='suspended')elevatorAudioContext.resume();
     if(elevatorNodes)return;
-    const ctx=elevatorAudioContext,master=ctx.createGain(),filter=ctx.createBiquadFilter();
-    master.gain.value=.032;filter.type='lowpass';filter.frequency.value=2200;filter.connect(master);master.connect(ctx.destination);
-    const oscillators=[];
-    for(const frequency of [261.63,329.63,392,493.88]){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.value=frequency;gain.gain.value=0;osc.connect(gain);gain.connect(filter);osc.start();oscillators.push({osc,gain});}
-    const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];
-    let index=0;
-    elevatorNodes={oscillators,master,filter};
-    const playNote=()=>{if(!elevatorNodes)return;const now=ctx.currentTime,frequency=notes[index++%notes.length];
-      for(const [i,n] of elevatorNodes.oscillators.entries()){
-        n.osc.frequency.setTargetAtTime(frequency*(i===0?1:i===1?.5:i===2?.25:.125),now,.025);
-        n.gain.gain.cancelScheduledValues(now);n.gain.gain.setTargetAtTime(i===0?.22:i===1?.10:i===2?.055:.025,now,.025);
-        n.gain.gain.setTargetAtTime(.0001,now+.19,.025);
+    const ctx=elevatorAudioContext,master=ctx.createGain(),compressor=ctx.createDynamicsCompressor();
+    compressor.threshold.value=-18;compressor.knee.value=10;compressor.ratio.value=4;
+    master.gain.value=.075;master.connect(compressor);compressor.connect(ctx.destination);
+
+    const melody=[],sub=[];
+    for(const frequency of [73.42,82.41,87.31,98]){
+      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sawtooth';osc.frequency.value=frequency;gain.gain.value=0;osc.connect(gain);gain.connect(master);osc.start();sub.push({osc,gain});
+    }
+    for(const frequency of [220,261.63,293.66,329.63,392]){
+      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.value=frequency;gain.gain.value=0;osc.connect(gain);gain.connect(master);osc.start();melody.push({osc,gain});
+    }
+
+    const bars=[0,2,1,3];const minor=[293.66,349.23,392,466.16,392,349.23,311.13,349.23];
+    let step=0;
+    elevatorNodes={melody,sub,master,compressor};
+    const playBeat=()=>{if(!elevatorNodes)return;const now=ctx.currentTime;
+      const bar=bars[Math.floor(step/8)%bars.length];
+
+      if(step%8===0||step%8===3||step%8===6){
+        const kick=ctx.createOscillator(),kg=ctx.createGain();kick.type='sine';kick.frequency.setValueAtTime(150,now);kick.frequency.exponentialRampToValueAtTime(48,now+.11);
+        kg.gain.setValueAtTime(.30,now);kg.gain.exponentialRampToValueAtTime(.0001,now+.16);kick.connect(kg);kg.connect(master);kick.start(now);kick.stop(now+.18);
       }
+
+      if(step%8===2||step%8===4||step%8===7){
+        const hat=ctx.createOscillator(),hg=ctx.createGain(),hp=ctx.createBiquadFilter();hat.type='square';hat.frequency.value=7000+(step%3)*900;hp.type='highpass';hp.frequency.value=5200;
+        hg.gain.setValueAtTime(step%2?.10:.055,now);hg.gain.exponentialRampToValueAtTime(.0001,now+.025);hat.connect(hp);hp.connect(hg);hg.connect(master);hat.start(now);hat.stop(now+.03);
+      }
+
+      const subNode=sub[bar];subNode.osc.frequency.setTargetAtTime([73.42,82.41,87.31,98][bar],now,.012);subNode.gain.gain.cancelScheduledValues(now);subNode.gain.gain.setValueAtTime(.22,now);subNode.gain.gain.exponentialRampToValueAtTime(.0001,now+.18);
+
+      if(step%2===0){const note=minor[(step/2)%minor.length],node=melody[Math.floor(step/2)%melody.length];node.osc.frequency.setTargetAtTime(note,now,.018);node.gain.gain.cancelScheduledValues(now);node.gain.gain.setValueAtTime(.105,now);node.gain.gain.exponentialRampToValueAtTime(.0001,now+.22);}
+      step++;
     };
-    playNote();elevatorTimer=setInterval(playNote,220);
+    playBeat();elevatorTimer=setInterval(playBeat,214);
   }catch{}
 }
 let lexusAudioContext=null;

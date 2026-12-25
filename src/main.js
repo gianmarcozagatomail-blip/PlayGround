@@ -682,7 +682,7 @@ let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefresh
 let dashReadyAt=0,shake=0,fxLightTime=0,fxLightMax=.4,fxLightPeak=0,reloadToken=0;
 let walkPhase=0,movingAmt=0,selectedMode='singleplayer',selectedChar='jaguar';
 const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[],piscioPuddles=[];
-const HUMAN_ACTION_COOLDOWN=15000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=5000,LEXUS_CRATE_DURATION=8000,LEXUS_CRATE_RADIUS=2.8;
+const HUMAN_ACTION_COOLDOWN=8000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=5000,LEXUS_CRATE_DURATION=8000,LEXUS_CRATE_RADIUS=2.8;
 const glassPurpleMat=new THREE.MeshPhysicalMaterial({color:0xb98cff,transparent:true,opacity:.72,roughness:.12,metalness:.05,transmission:.25});
 const liquidPurpleMat=new THREE.MeshStandardMaterial({color:0x6f32ba,emissive:0x35106b,emissiveIntensity:.8,roughness:.25,metalness:.15});
 const allyMat=new THREE.MeshStandardMaterial({color:0x9f74ff,roughness:.55,metalness:.18});

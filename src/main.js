@@ -9,13 +9,13 @@ app.innerHTML=`<style>
 .bottom{position:absolute;left:24px;bottom:24px;width:310px}.healthLabel{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2.5px;margin-bottom:7px;color:#d7cfbd}.bar{height:8px;background:rgba(10,11,10,.72);border:1px solid rgba(226,214,188,.25);overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#b87535,#f0c16b);box-shadow:0 0 10px rgba(240,180,95,.45);transition:width .15s}.ammo{margin-top:12px;font-size:28px;font-weight:900;letter-spacing:1px}.ammo span{font-size:11px;color:#a59e8e;font-weight:600}
 .weapons{position:absolute;right:24px;bottom:24px;display:flex;gap:8px}.weapon{border:1px solid rgba(205,196,176,.3);background:rgba(12,13,11,.78);padding:9px 12px;font-size:11px;letter-spacing:1.2px;color:#bdb6a6}.weapon.active{border-color:#e6b35a;color:#f4cb82;box-shadow:inset 0 0 12px rgba(230,168,80,.12)}
 #cross{position:absolute;width:18px;height:18px;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid rgba(255,222,160,.75);border-radius:50%;box-shadow:0 0 4px rgba(0,0,0,.8)}#cross:before,#cross:after{content:'';position:absolute;background:rgba(255,232,185,.85)}#cross:before{width:1px;height:26px;left:8px;top:-5px}#cross:after{height:1px;width:26px;top:8px;left:-5px}
-#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,rgba(40,34,26,.55),rgba(5,7,8,.9) 72%);backdrop-filter:blur(2px)}.card{text-align:center;max-width:590px;padding:32px}.eyebrow{color:#e6b35a;font-size:11px;letter-spacing:4px}.card h1{font-size:58px;line-height:.92;margin:16px 0;letter-spacing:-2px;font-weight:900;text-shadow:0 6px 24px rgba(0,0,0,.7)}.card p{color:#d0c9b9;line-height:1.6;font-size:17px}.card button{pointer-events:auto;margin-top:18px;border:1px solid #f4d28d;background:linear-gradient(180deg,#f0c574,#d59b48);color:#17130d;font-weight:900;letter-spacing:2.5px;padding:15px 30px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);font-family:inherit;font-size:14px}.card button:hover{filter:brightness(1.07)}.controls{margin-top:20px;font-size:10px;color:#9d9585;letter-spacing:1.2px;line-height:1.8}
+#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,rgba(40,34,26,.55),rgba(5,7,8,.9) 72%);backdrop-filter:blur(2px)}.modeChoice.active,.charChoice.active{outline:3px solid #fff2bc;filter:brightness(1.12)}#avatarSelect{display:none}.panelBack{background:transparent!important;border:0!important;box-shadow:none!important;color:#d4cbb7!important;padding:8px!important;letter-spacing:1.5px!important}.card{text-align:center;max-width:590px;padding:32px}.eyebrow{color:#e6b35a;font-size:11px;letter-spacing:4px}.card h1{font-size:58px;line-height:.92;margin:16px 0;letter-spacing:-2px;font-weight:900;text-shadow:0 6px 24px rgba(0,0,0,.7)}.card p{color:#d0c9b9;line-height:1.6;font-size:17px}.card button{pointer-events:auto;margin-top:18px;border:1px solid #f4d28d;background:linear-gradient(180deg,#f0c574,#d59b48);color:#17130d;font-weight:900;letter-spacing:2.5px;padding:15px 30px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);font-family:inherit;font-size:14px}.card button:hover{filter:brightness(1.07)}.controls{margin-top:20px;font-size:10px;color:#9d9585;letter-spacing:1.2px;line-height:1.8}
 .wave{position:absolute;top:86px;width:100%;text-align:center;font-weight:900;letter-spacing:4px;font-size:13px;color:#f0c070;text-shadow:0 2px 8px rgba(0,0,0,.8)}#damage{position:absolute;inset:0;border:0 solid rgba(190,42,30,.85);pointer-events:none;transition:border-width .12s}
 #touch{display:none}.stick,.touchBtn{position:absolute;border-radius:50%;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}.stick{width:112px;height:112px;bottom:max(26px,env(safe-area-inset-bottom));border:1px solid rgba(232,222,200,.4);background:radial-gradient(circle,rgba(20,21,18,.42),rgba(8,9,8,.58));backdrop-filter:blur(2px)}.stick:after{content:'';position:absolute;width:46px;height:46px;border-radius:50%;left:50%;top:50%;margin:-23px 0 0 -23px;transform:translate(var(--knob-x,0px),var(--knob-y,0px));background:radial-gradient(circle at 35% 30%,#f4d596,#c9944a);border:1px solid rgba(255,236,196,.65);box-shadow:0 2px 10px rgba(0,0,0,.55)}
 .touchBtn{border:1px solid rgba(230,179,90,.6);background:rgba(12,13,11,.86);color:#f0c574;text-align:center;font-weight:900;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.4)}.reload,.bomb,.change{width:44px;height:44px;bottom:max(144px,calc(env(safe-area-inset-bottom) + 144px));padding:0;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.05;font-size:8px}.reload{right:max(6px,calc(env(safe-area-inset-right) + 6px));border-color:rgba(218,208,186,.5);color:#e6dfd0}.bomb{right:max(54px,calc(env(safe-area-inset-right) + 54px));border-color:rgba(230,150,70,.75);color:#f6c27a}.change{right:max(102px,calc(env(safe-area-inset-right) + 102px));border-color:rgba(125,170,190,.7);color:#b9d8e4}.bomb b,.change b{font-size:7.5px;letter-spacing:.2px}.bomb span,.change span{font-size:9.5px;color:#fff;margin-top:2px}.bomb.cooling,.change.cooling{opacity:.6;border-color:#8b7a5c;color:#c4b28f;background:#11130ff0}.bomb.empty{opacity:.45}.touchBtn:active{transform:scale(.94)}
 @media(max-width:700px),(pointer:coarse){.card h1{font-size:40px}.bottom{left:14px;bottom:156px;width:210px}.top{left:14px;right:14px}.weapons{display:none}.brand{font-size:11px}.mission{display:block}.weapon{padding:8px}.controls{display:none}#touch{display:block}.ammo{font-size:20px}.score{font-size:18px}.card{padding:22px}.card p{font-size:14px}.bottom{padding-bottom:env(safe-area-inset-bottom)}}
 @media(max-height:500px){.card h1{font-size:34px}.card p{margin:8px}.bottom{bottom:130px}.stick{width:94px;height:94px}.stick:after{width:38px;height:38px;margin:-19px 0 0 -19px}.reload,.bomb,.change{bottom:max(126px,calc(env(safe-area-inset-bottom) + 126px))}}
-</style><div id="hud"><div class="top"><div class="brand"><b>IL MIO PROD È</b> GHEY</div><div class="mission">ONDATA <span id="waveNum">1</span> / 5<br><span class="score" id="score">000000</span></div></div><div class="wave" id="waveText">SETTORE SICURO</div><div id="cross"></div><div class="bottom"><div class="healthLabel"><span>SALUTE</span><span id="hpText">100</span></div><div class="bar"><div class="fill" id="hpFill"></div></div><div class="ammo" id="ammo">30 <span>/ 180</span></div></div><div class="weapons"><div class="weapon active" id="w1">01 CARABINA</div><div class="weapon" id="w2">02 ROTAIA</div><div class="weapon" id="w3" style="display:none">03 TRIADE</div></div><div id="touch"><div class="stick" id="moveStick" style="left:20px"></div><div class="stick" id="aimStick" style="right:20px"></div><div class="touchBtn reload" id="mobileReload">RIC.</div><div class="touchBtn change" id="mobileChange"><b>CAMBIA</b><span id="changeTimer">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb"><b id="actionLabel">BOMBA</b><span id="bombTimer">PRONTO</span></div></div><div id="damage"></div></div><div id="panel"><div class="card"><div class="eyebrow">ZONA DI GUERRA FITTIZIA / AZIONE TATTICA REALISTICA</div><h1>il mio prod<br>è ghey</h1><p>scegli il tuo animale interiore :)</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="modeChoice" data-mode="offline">LOCALE / OFFLINE</button><button type="button" class="modeChoice" data-mode="online">ONLINE</button></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="charChoice" data-char="jaguar">JAGUAR</button><button type="button" class="charChoice" data-char="kangaroo">CANGURO</button><button type="button" class="charChoice" data-char="human">UMANO</button></div><button id="start">INIZIA</button><div class="controls">WASD MUOVI &nbsp;•&nbsp; MOUSE MIRA / SPARA &nbsp;•&nbsp; SPAZIO SCATTO &nbsp;•&nbsp; R RICARICA &nbsp;•&nbsp; B AZIONE &nbsp;•&nbsp; C CAMBIA &nbsp;•&nbsp; 1 / 2 ARMI</div></div></div>`;
+</style><div id="hud"><div class="top"><div class="brand"><b>IL MIO PROD È</b> GHEY</div><div class="mission">ONDATA <span id="waveNum">1</span> / 5<br><span class="score" id="score">000000</span></div></div><div class="wave" id="waveText">SETTORE SICURO</div><div id="cross"></div><div class="bottom"><div class="healthLabel"><span>SALUTE</span><span id="hpText">100</span></div><div class="bar"><div class="fill" id="hpFill"></div></div><div class="ammo" id="ammo">30 <span>/ 180</span></div></div><div class="weapons"><div class="weapon active" id="w1">01 CARABINA</div><div class="weapon" id="w2">02 ROTAIA</div><div class="weapon" id="w3" style="display:none">03 TRIADE</div></div><div id="touch"><div class="stick" id="moveStick" style="left:20px"></div><div class="stick" id="aimStick" style="right:20px"></div><div class="touchBtn reload" id="mobileReload">RIC.</div><div class="touchBtn change" id="mobileChange"><b>CAMBIA</b><span id="changeTimer">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb"><b id="actionLabel">BOMBA</b><span id="bombTimer">PRONTO</span></div></div><div id="damage"></div></div><div id="panel"><div class="card"><div class="eyebrow">ZONA DI GUERRA FITTIZIA / AZIONE TATTICA REALISTICA</div><h1>il mio prod<br>è ghey</h1><p id="panelSubtitle">scegli il tuo animale interiore :)</p><div id="modeSelect"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="modeChoice" data-mode="singleplayer">SINGLEPLAYER</button><button type="button" class="modeChoice" data-mode="offline">MULTIPLAYER OFFLINE</button><button type="button" class="modeChoice" data-mode="online">MULTIPLAYER ONLINE</button></div><button id="modeContinue" type="button">AVANTI</button></div><div id="avatarSelect" style="display:none"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="charChoice" data-char="jaguar">JAGUAR</button><button type="button" class="charChoice" data-char="kangaroo">CANGURO</button><button type="button" class="charChoice" data-char="human">UMANO</button></div><button id="start">INIZIA</button><button id="modeBack" class="panelBack" type="button">← MODALITÀ</button></div><div class="controls">WASD MUOVI &nbsp;•&nbsp; MOUSE MIRA / SPARA &nbsp;•&nbsp; SPAZIO SCATTO &nbsp;• R RICARICA &nbsp;• B AZIONE &nbsp;• C CAMBIA &nbsp;• -Z MIRARE / SPARARE</div></div></div>`;
 
 const isTouchLayout=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=700;
 const coarse=matchMedia('(pointer:coarse)').matches;
@@ -99,7 +99,7 @@ const asphaltCanvas=makeCanvas(512,512,(ctx,W,H)=>{
   }
   for(let i=0;i<2600;i++){
     const x=rnd()*W,y=rnd()*H,r=.5+rnd()*1.4,light=rnd()>.55;
-    ctx.fillStyle=light?`rgba(170,158,138,${.05+rnd()*.16})`:`rgba(8,8,8,${.08+rnd()*.2})`;
+    ctx.fillStyle=light?'rgba(170,158,138,'+(.05+rnd()*.16)+')':'rgba(8,8,8,'+(.08+rnd()*.2)+')';
     ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
   }
   addGrain(ctx,W,H,24);
@@ -276,7 +276,7 @@ const marksCanvas=makeCanvas(512,512,(ctx,W,H)=>{
   ctx.beginPath();ctx.moveTo(256,60);ctx.lineTo(282,104);ctx.lineTo(265,100);ctx.lineTo(265,126);ctx.lineTo(247,126);ctx.lineTo(247,100);ctx.lineTo(230,104);ctx.closePath();ctx.fill();
   // wear it down
   ctx.globalCompositeOperation='destination-out';
-  for(let i=0;i<1700;i++){ctx.fillStyle=`rgba(0,0,0,${.15+rnd()*.5})`;ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,.6+rnd()*2.2,0,7);ctx.fill();}
+  for(let i=0;i<1700;i++){ctx.fillStyle='rgba(0,0,0,'+(.15+rnd()*.5)+')';ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,.6+rnd()*2.2,0,7);ctx.fill();}
 });
 const marksTex=texFrom(marksCanvas);
 const groundMarks=new THREE.Mesh(new THREE.PlaneGeometry(25,25),new THREE.MeshStandardMaterial({map:marksTex,transparent:true,roughness:.92,metalness:.02,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
@@ -435,7 +435,7 @@ const armorCanvas=makeCanvas(256,256,(ctx,W,H)=>{
 });
 const furCanvas=makeCanvas(256,256,(ctx,W,H)=>{
   ctx.fillStyle='#94643d';ctx.fillRect(0,0,W,H);addGrain(ctx,W,H,20);
-  for(let i=0;i<1900;i++){const x=rnd()*W,y=rnd()*H,len=3+rnd()*7,a=1.57+(rnd()-.5)*.9;ctx.strokeStyle=rnd()>.45?`rgba(45,28,15,${.1+rnd()*.16})`:`rgba(232,186,132,${.08+rnd()*.14})`;ctx.lineWidth=.7+rnd()*.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);ctx.stroke();}
+  for(let i=0;i<1900;i++){const x=rnd()*W,y=rnd()*H,len=3+rnd()*7,a=1.57+(rnd()-.5)*.9;ctx.strokeStyle=rnd()>.45?'rgba(45,28,15,'+(.1+rnd()*.16)+')':'rgba(232,186,132,'+(.08+rnd()*.14)+')';ctx.lineWidth=.7+rnd()*.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);ctx.stroke();}
 });
 const armorTex=texFrom(armorCanvas);
 const furTex=texFrom(furCanvas,{repeat:[2,2]});
@@ -637,7 +637,7 @@ function spawnEnemy(){
   e.lookAt(player.position.x,0,player.position.z);
   scene.add(e);enemies.push(e);
 }
-function spawnWave(){const t=document.getElementById('waveText');t.textContent=`ONDATA ${wave} IN ARRIVO`;setTimeout(()=>{if(running&&t.textContent===`ONDATA ${wave} IN ARRIVO`)t.textContent='';},1600);for(let i=0;i<8+wave*3;i++)spawnEnemy();}
+function spawnWave(){const t=document.getElementById('waveText');t.textContent='ONDATA '+wave+' IN ARRIVO';setTimeout(()=>{if(running&&t.textContent==='ONDATA '+wave+' IN ARRIVO')t.textContent='';},1600);for(let i=0;i<8+wave*3;i++)spawnEnemy();}
 
 // ---------- Combat state & effects ----------
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[];
@@ -773,7 +773,7 @@ function updateHUD(){
   document.getElementById('hpText').textContent=Math.max(0,Math.ceil(hp));
   document.getElementById('hpFill').style.width=Math.max(0,hp)+'%';
   document.getElementById('score').textContent=String(score).padStart(6,'0');
-  document.getElementById('ammo').innerHTML=`${ammo} <span>/ ${reserve}</span>`;
+  document.getElementById('ammo').innerHTML=ammo+' <span>/ '+reserve+'</span>';
   document.getElementById('w1').classList.toggle('active',weapon===0);
   document.getElementById('w2').classList.toggle('active',weapon===1);
   const w3=document.getElementById('w3');w3.style.display=kills>=10?'block':'none';w3.classList.toggle('active',weapon===2);
@@ -783,21 +783,21 @@ function updateActionHUD(){
   if(form==='kangaroo'){
     const now=performance.now();if(jumpRefreshAt&&now>=jumpRefreshAt){jumpCharges=JUMP_MAX;jumpRefreshAt=0;}
     if(label.textContent!=='SALTA')label.textContent='SALTA';
-    const cooling=jumpRefreshAt>0,rem=Math.max(0,jumpRefreshAt-now),text=cooling?`${(rem/1000).toFixed(1)}s`:`${jumpCharges}/${JUMP_MAX}`;
+    const cooling=jumpRefreshAt>0,rem=Math.max(0,jumpRefreshAt-now),text=cooling?((rem/1000).toFixed(1)+'s'):jumpCharges+'/'+JUMP_MAX;
     if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);btn.classList.toggle('empty',!cooling&&jumpCharges<=0);
   }else if(form==='human'){
     if(label.textContent!=='BANDIERA')label.textContent='BANDIERA';
-    const rem=Math.max(0,bombReadyAt-performance.now()),cooling=rem>0,text=cooling?`${(rem/1000).toFixed(1)}s`:'PRONTO';
+    const rem=Math.max(0,bombReadyAt-performance.now()),cooling=rem>0,text=cooling?(rem/1000).toFixed(1)+'s':'PRONTO';
     if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);btn.classList.remove('empty');
   }else{
     if(label.textContent!=='BOMBA')label.textContent='BOMBA';
-    const rem=Math.max(0,bombReadyAt-performance.now()),cooling=rem>0,text=cooling?`${(rem/1000).toFixed(1)}s`:'PRONTO';
+    const rem=Math.max(0,bombReadyAt-performance.now()),cooling=rem>0,text=cooling?(rem/1000).toFixed(1)+'s':'PRONTO';
     if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);btn.classList.remove('empty');
   }
 }
 function updateChangeHUD(){
   const btn=document.getElementById('mobileChange'),timer=document.getElementById('changeTimer');if(!btn||!timer)return;
-  const rem=Math.max(0,changeReadyAt-performance.now()),cooling=rem>0,text=cooling?`${(rem/1000).toFixed(1)}s`:'PRONTO';
+  const rem=Math.max(0,changeReadyAt-performance.now()),cooling=rem>0,text=cooling?(rem/1000).toFixed(1)+'s':'PRONTO';
   if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);
 }
 function changeForm(){
@@ -883,7 +883,7 @@ function endGame(win){
   const p=document.getElementById('panel');p.style.display='flex';
   p.querySelector('.eyebrow').textContent=win?'MISSIONE COMPIUTA':'UNITÀ PERDUTA';
   p.querySelector('h1').innerHTML=win?'SETTORE<br>SICURO':'MISSIONE<br>FALLITA';
-  p.querySelector('p').textContent=win?`Tutti i nemici neutralizzati. Punteggio finale ${score}.`:`I nemici hanno conquistato il settore. Punteggio finale ${score}.`;
+  p.querySelector('p').textContent=win?'Tutti i nemici neutralizzati. Punteggio finale '+score+'.':'I nemici hanno conquistato il settore. Punteggio finale '+score+'.';
   p.querySelector('button').textContent='GIOCA ANCORA';
 }
 
@@ -906,7 +906,7 @@ function resetStick(el,state){state.x=0;state.y=0;state.id=null;el.style.setProp
 function touchStick(el,e,state){
   const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,maxRadius=r.width*.38,dist=Math.hypot(dx,dy)||1,scale=dist>maxRadius?maxRadius/dist:1;
   state.x=dx*scale/maxRadius;state.y=dy*scale/maxRadius;
-  el.style.setProperty('--knob-x',`${state.x*maxRadius*.72}px`);el.style.setProperty('--knob-y',`${state.y*maxRadius*.72}px`);
+  el.style.setProperty('--knob-x',(state.x*maxRadius*.72)+'px');el.style.setProperty('--knob-y',(state.y*maxRadius*.72)+'px');
 }
 function bindStick(el,state){
   el.addEventListener('pointerdown',e=>{e.preventDefault();state.id=e.pointerId;try{el.setPointerCapture(e.pointerId);}catch{}touchStick(el,e,state);});
@@ -948,6 +948,15 @@ document.querySelectorAll('.charChoice').forEach(btn=>btn.addEventListener('clic
   selectedChar=btn.dataset.char;
   document.querySelectorAll('.charChoice').forEach(b=>b.classList.toggle('active',b===btn));
 }));
+const modeSelect=document.getElementById('modeSelect'),avatarSelect=document.getElementById('avatarSelect');
+document.getElementById('modeContinue').addEventListener('click',()=>{
+  modeSelect.style.display='none';avatarSelect.style.display='block';
+  document.getElementById('panelSubtitle').textContent='scegli il tuo animale interiore :)';
+});
+document.getElementById('modeBack').addEventListener('click',()=>{
+  avatarSelect.style.display='none';modeSelect.style.display='block';
+  document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';
+});
 
 document.getElementById('start').addEventListener('click',e=>{
   e.currentTarget.blur();

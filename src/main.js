@@ -570,19 +570,29 @@ const humanSkinMat=new THREE.MeshStandardMaterial({color:0x50301f,roughness:.82,
 const humanShirtMat=new THREE.MeshStandardMaterial({color:0x090909,roughness:.74,metalness:.05});
 const humanPantMat=new THREE.MeshStandardMaterial({color:0x080808,roughness:.82,metalness:.04});
 const humanShoesMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.58,metalness:.12});
-const humanHairMat=new THREE.MeshStandardMaterial({color:0x090706,roughness:.96,metalness:.01});
+const humanHairMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.96,metalness:.01});
 const humanBackpackMat=new THREE.MeshStandardMaterial({color:0x111114,roughness:.78,metalness:.08});
+function addCurlyHair(target,material){
+  const curlGeometry=new THREE.SphereGeometry(.115,9,7);
+  for(const y of [2.04,2.25]){
+    const radiusX=y<2.1?.31:.27,radiusZ=y<2.1?.27:.23;
+    for(let i=0;i<13;i++){
+      const angle=(Math.PI*2*i)/13;
+      if(Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))<.68)continue;
+      const x=Math.sin(angle)*radiusX,z=-.08-Math.cos(angle)*radiusZ;
+      addMesh(target,curlGeometry,material,x,y,z,0,0,0);
+    }
+  }
+  for(const [x,z,r] of [[-.18,-.10,.13],[0,-.12,.14],[.18,-.10,.13],[-.10,.04,.13],[.10,.04,.13],[0,.12,.12]]){
+    addMesh(target,new THREE.SphereGeometry(r,9,7),material,x,2.36,z,0,0,0);
+  }
+}
 const humanSharkRedMat=new THREE.MeshStandardMaterial({color:0xc81724,roughness:.65,metalness:.04});
 const humanSharkWhiteMat=new THREE.MeshStandardMaterial({color:0xf4f0df,roughness:.48,metalness:.02});
 addMesh(human,new THREE.CapsuleGeometry(.42,.72,7,12),humanShirtMat,0,1.28,.05,0,0,0);
 addMesh(human,new THREE.SphereGeometry(.35,14,10),humanSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
-// Ricci coprenti: un insieme di sfere scure avvolge capelli e parte superiore della testa.
-const curlPositions=[
-  [0,2.30,-.06,.18],[-.22,2.26,-.02,.17],[.22,2.26,-.02,.17],[-.30,2.12,.02,.16],[.30,2.12,.02,.16],
-  [-.16,2.36,-.10,.16],[.16,2.36,-.10,.16],[-.28,2.24,-.18,.14],[.28,2.24,-.18,.14],[0,2.38,-.16,.15]
-];
-for(const [x,y,z,r] of curlPositions){addMesh(human,new THREE.SphereGeometry(r,9,7),humanHairMat,x,y,z,0,0,0);}
-addMesh(human,new THREE.BoxGeometry(.28,.09,.05),humanHairMat,0,1.93,-.38);
+// Ricci neri distribuiti sulla sommità, sui lati e sul retro, lasciando libero il viso.
+addCurlyHair(human,humanHairMat);
 // Zaino nero con stampa stilizzata della faccia di uno squalo: rosso con denti bianchi.
 addMesh(human,new THREE.BoxGeometry(.82,.88,.30),humanBackpackMat,0,1.30,.34,0,0,0);
 addMesh(human,new THREE.SphereGeometry(.35,14,8),humanSharkRedMat,0,1.54,.51,0,0,0).scale.set(.82,.72,.12);
@@ -597,8 +607,8 @@ for(const x of [-.16,-.08,0,.08,.16]){
 }
 for(const s of [-1,1]){
   addMesh(human,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
-  addMesh(human,new THREE.CapsuleGeometry(.115,.58,5,8),humanSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
-  addMesh(human,new THREE.CapsuleGeometry(.105,.48,5,8),humanShirtMat,s*.58,1.02,-.28,.75,0,s*.18);
+  addMesh(human,new THREE.CapsuleGeometry(.095,.52,5,8),humanSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
+  addMesh(human,new THREE.CapsuleGeometry(.14,.62,5,8),humanShirtMat,s*.52,1.34,-.12,.22,0,s*.12);
   addMesh(human,new THREE.CapsuleGeometry(.16,.58,5,8),humanPantMat,s*.24,.58,.05,-.08,0,0);
   addMesh(human,new THREE.BoxGeometry(.34,.18,.55),humanShoesMat,s*.24,.12,-.1);
 }
@@ -613,20 +623,16 @@ const lexus=new THREE.Group();lexus.visible=false;lexus.name='Lexus';avatar.add(
 const lexusSkinMat=new THREE.MeshStandardMaterial({color:0xc69a72,roughness:.72,metalness:.02});
 const lexusJacketMat=new THREE.MeshStandardMaterial({color:0x08080a,roughness:.68,metalness:.08});
 const lexusDarkMat=new THREE.MeshStandardMaterial({color:0x171719,roughness:.72,metalness:.08});
+const lexusHairMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.96,metalness:.01});
 const lexusPantMat=new THREE.MeshStandardMaterial({color:0x66666a,roughness:.78,metalness:.05});
 addMesh(lexus,new THREE.CapsuleGeometry(.43,.74,7,12),lexusJacketMat,0,1.28,.05,0,0,0);
 addMesh(lexus,new THREE.SphereGeometry(.35,14,10),lexusSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
-addMesh(lexus,new THREE.SphereGeometry(.38,14,10),lexusDarkMat,0,2.12,-.05,0,0,0).scale.set(.96,.72,.96);
-// Capelli raccolti in ciocche alte sopra la testa.
-addMesh(lexus,new THREE.SphereGeometry(.29,12,9),lexusDarkMat,0,2.36,-.04,0,0,0).scale.set(1,.72,.88);
-for(const [x,y,z,rot] of [[-.20,2.49,-.08,-.24],[-.08,2.56,-.11,-.08],[.06,2.58,-.10,.08],[.19,2.51,-.08,.24]]){
-  addMesh(lexus,new THREE.CapsuleGeometry(.085,.24,4,7),lexusDarkMat,x,y,z,0,0,rot);
-}
+// Ricci neri voluminosi sopra e dietro la testa, senza calotta che copra il viso.
+addCurlyHair(lexus,lexusHairMat);
 for(const s of [-1,1]){
-  addMesh(lexus,new THREE.SphereGeometry(.09,8,6),lexusDarkMat,s*.34,2.08,-.05,0,0,0);
   addMesh(lexus,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
-  addMesh(lexus,new THREE.CapsuleGeometry(.115,.58,5,8),lexusSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
-  addMesh(lexus,new THREE.CapsuleGeometry(.105,.48,5,8),lexusJacketMat,s*.58,1.02,-.28,.75,0,s*.18);
+  addMesh(lexus,new THREE.CapsuleGeometry(.095,.52,5,8),lexusSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
+  addMesh(lexus,new THREE.CapsuleGeometry(.14,.62,5,8),lexusJacketMat,s*.52,1.34,-.12,.22,0,s*.12);
   addMesh(lexus,new THREE.CapsuleGeometry(.16,.58,5,8),lexusPantMat,s*.24,.58,.05,-.08,0,0);
   addMesh(lexus,new THREE.BoxGeometry(.34,.18,.55),lexusDarkMat,s*.24,.12,-.1);
 }

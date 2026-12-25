@@ -1038,7 +1038,11 @@ function clearEffects(){
   for(const c of casings)scene.remove(c.mesh);casings=[];
   for(const f of muzzleFlashes){scene.remove(f.sprite);f.sprite.material.dispose();}muzzleFlashes=[];
   for(const s of scorches)scene.remove(s);scorches=[];
-  for(const b of bullets)scene.remove(b);bullets=[];
+  for(const b of bullets){
+    const mesh=b?.mesh||b;
+    if(mesh){scene.remove(mesh);mesh.geometry?.dispose?.();mesh.material?.dispose?.();}
+  }
+  bullets=[];
   fxLightTime=0;fxLight.intensity=0;shake=0;
 }
 function endGame(win){
@@ -1420,8 +1424,13 @@ function animate(now=performance.now()){
     camera.lookAt(look);
     if(shake>0)shake*=Math.exp(-dt*7.5);
 
+    // bullets may contain plain meshes (normal rounds) or wrapper objects
+    // (rocket/laser). Cap the list as a hard guard against an update stall
+    // caused by stale objects that were not removed.
+    if(bullets.length>600)bullets.splice(0,bullets.length-600);
     for(let i=bullets.length-1;i>=0;i--){
       const b=bullets[i];
+      if(!b){bullets.splice(i,1);continue;}
       if(b.userData?.rocket){
         b.userData.life-=dt;
         const oldPosition=b.mesh.position.clone();
@@ -1461,7 +1470,7 @@ function animate(now=performance.now()){
         continue;
       }
       b.userData.life-=dt;
-      if(b.userData.life<=0){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh.material.dispose();bullets.splice(i,1);continue;}
+      if(b.userData.life<=0){scene.remove(b.mesh);b.mesh.geometry?.dispose();b.mesh.material?.dispose();bullets.splice(i,1);continue;}
       if(b.userData.laser){
         const oldPosition=b.mesh.position.clone();
         b.mesh.position.addScaledVector(b.userData.dir,48*dt);
@@ -1494,7 +1503,12 @@ function animate(now=performance.now()){
           }
         }
       }
-      if(hit){scene.remove(b);bullets.splice(i,1);}
+      if(hit||b.userData.life<=0||Math.abs(b.position.x)>12||Math.abs(b.position.z)>12){
+        scene.remove(b);
+        b.geometry?.dispose?.();
+        b.material?.dispose?.();
+        bullets.splice(i,1);
+      }
     }
     for(let i=glassProjectiles.length-1;i>=0;i--){
       const cup=glassProjectiles[i];cup.life-=dt;cup.mesh.position.addScaledVector(cup.dir,cup.speed*dt);cup.mesh.rotation.z+=dt*7;

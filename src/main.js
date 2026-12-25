@@ -1401,13 +1401,39 @@ function animate(now=performance.now()){
     for(let i=bullets.length-1;i>=0;i--){
       const b=bullets[i];
       if(b.userData?.rocket){
-        b.userData.life-=dt;b.mesh.position.addScaledVector(b.userData.dir,15*dt);
+        b.userData.life-=dt;
+        const oldPosition=b.mesh.position.clone();
+        b.mesh.position.addScaledVector(b.userData.dir,15*dt);
+
+        // Swept collision: il razzo può attraversare un nemico tra un frame e l'altro.
+        // La hitbox considera anche il raggio del razzo e la posizione 3D del nemico.
         let impact=false;
-        for(const e of enemies){const d=e.position.distanceTo(b.mesh.position);if(d<.75+e.userData.radius){impact=true;break;}}
+        const segment=b.mesh.position.clone().sub(oldPosition);
+        const segmentLengthSq=segment.lengthSq();
+        for(const e of enemies){
+          const enemyCenter=e.position.clone();enemyCenter.y+=1.05;
+          const rocketRadius=.38;
+          const enemyRadius=(e.userData?.radius||.55)+.25;
+          const hitRadius=rocketRadius+enemyRadius;
+          let hitDistance=.0;
+          if(segmentLengthSq>.000001){
+            const toEnemy=enemyCenter.clone().sub(oldPosition);
+            hitDistance=THREE.MathUtils.clamp(toEnemy.dot(segment)/segmentLengthSq,0,1);
+          }
+          const closest=oldPosition.clone().addScaledVector(segment,hitDistance);
+          if(closest.distanceTo(enemyCenter)<=hitRadius){impact=true;break;}
+        }
+
         if(impact||b.userData.life<=0||Math.abs(b.mesh.position.x)>12||Math.abs(b.mesh.position.z)>12){
           const cx=b.mesh.position.x,cz=b.mesh.position.z,radius=b.userData.radius;
           spawnExplosionVisual(cx,cz,radius,'bomb');
-          for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=e.position.x-cx,dz=e.position.z-cz;if(dx*dx+dz*dz<=radius*radius){if(hurtEnemy(e,b.userData.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}}}
+          for(let j=enemies.length-1;j>=0;j--){
+            const e=enemies[j],dx=e.position.x-cx,dz=e.position.z-cz;
+            const vertical=e.position.y+1.05-b.mesh.position.y;
+            if(dx*dx+dz*dz+vertical*vertical<=radius*radius){
+              if(hurtEnemy(e,b.userData.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}
+            }
+          }
           scene.remove(b.mesh);bullets.splice(i,1);updateHUD();
         }
         continue;

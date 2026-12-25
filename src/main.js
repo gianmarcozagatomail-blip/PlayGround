@@ -558,15 +558,20 @@ function makeRooLeg(s){
 }
 makeRooLeg(-1);makeRooLeg(1);
 
-const human=new THREE.Group();human.visible=false;human.name='Piscio Viola';avatar.add(human);
-const humanSkinMat=new THREE.MeshStandardMaterial({color:0xb98a64,roughness:.78,metalness:.02});
-const humanShirtMat=new THREE.MeshStandardMaterial({color:0x4b4b55,roughness:.72,metalness:.08});
-const humanPantMat=new THREE.MeshStandardMaterial({color:0x25272a,roughness:.82,metalness:.05});
-const humanShoesMat=new THREE.MeshStandardMaterial({color:0x171719,roughness:.6,metalness:.12});
-const humanHairMat=new THREE.MeshStandardMaterial({color:0x24130d,roughness:.9,metalness:.02});
+const human=new THREE.Group();human.visible=false;human.name='Piscio';avatar.add(human);
+const humanSkinMat=new THREE.MeshStandardMaterial({color:0x50301f,roughness:.82,metalness:.01});
+const humanShirtMat=new THREE.MeshStandardMaterial({color:0x090909,roughness:.74,metalness:.05});
+const humanPantMat=new THREE.MeshStandardMaterial({color:0x080808,roughness:.82,metalness:.04});
+const humanShoesMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.58,metalness:.12});
+const humanHairMat=new THREE.MeshStandardMaterial({color:0x090706,roughness:.96,metalness:.01});
 addMesh(human,new THREE.CapsuleGeometry(.42,.72,7,12),humanShirtMat,0,1.28,.05,0,0,0);
 addMesh(human,new THREE.SphereGeometry(.35,14,10),humanSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
-addMesh(human,new THREE.SphereGeometry(.365,14,10),humanHairMat,0,2.25,-.07,0,0,0).scale.set(.92,.32,.92);
+// Ricci coprenti: un insieme di sfere scure avvolge capelli e parte superiore della testa.
+const curlPositions=[
+  [0,2.30,-.06,.18],[-.22,2.26,-.02,.17],[.22,2.26,-.02,.17],[-.30,2.12,.02,.16],[.30,2.12,.02,.16],
+  [-.16,2.36,-.10,.16],[.16,2.36,-.10,.16],[-.28,2.24,-.18,.14],[.28,2.24,-.18,.14],[0,2.38,-.16,.15]
+];
+for(const [x,y,z,r] of curlPositions){addMesh(human,new THREE.SphereGeometry(r,9,7),humanHairMat,x,y,z,0,0,0);}
 addMesh(human,new THREE.BoxGeometry(.28,.09,.05),humanHairMat,0,1.93,-.38);
 for(const s of [-1,1]){
   addMesh(human,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
@@ -803,7 +808,7 @@ function shoot(){
     const start=player.position.clone().add(new THREE.Vector3(0,1.25,0)).addScaledVector(forward,1.85);
     const shell=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),new THREE.MeshStandardMaterial({color:0xff3b18,emissive:0x771100,emissiveIntensity:1.4,roughness:.35}));
     shell.position.copy(start);scene.add(shell);
-    const radius=3+weaponLevel*1.25;
+    const radius=3+weaponLevel*.35;
     bullets.push({mesh:shell,userData:{dir:forward,life:1.8,damage:6,owner:'p1',rocket:true,radius}});
     const fm=new THREE.SpriteMaterial({map:flashTex,color:0xff7a24,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
     const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(1.8);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.09,maxLife:.09,maxScale:1.8});
@@ -825,7 +830,7 @@ function shoot(){
   if(casings.length>50){const old=casings.shift();scene.remove(old.mesh);}
   const kangarooLv1=form==='kangaroo'&&weaponLevel===1;
   const kangarooExtra=form==='kangaroo'&&weaponLevel>=2;
-  const offsets=kangarooLv1?[-Math.PI/4,0,Math.PI/4]:kangarooExtra?[-Math.PI/4,-Math.PI/8,0,Math.PI/8,Math.PI/4]:weapon===2?[-Math.PI/4,0,Math.PI/4]:[0];
+  const offsets=kangarooLv1?[-Math.PI/12,Math.PI/12]:kangarooExtra?[-Math.PI/12,-Math.PI/24,Math.PI/24,Math.PI/12]:weapon===2?[-Math.PI/4,0,Math.PI/4]:[0];
   for(const offset of offsets){
     const a=base+offset,dir=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)).normalize();
     const b=new THREE.Mesh(bulletGeo,weapon===2?triadBulletMat:bulletMat);
@@ -1212,14 +1217,14 @@ function shootPlayer2(){
     player2LastShot=now;
     const shell=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),new THREE.MeshStandardMaterial({color:0xff3b18,emissive:0x771100,emissiveIntensity:1.4,roughness:.35}));
     shell.position.copy(start);scene.add(shell);
-    const radius=3+weaponLevel*1.25;
+    const radius=3+weaponLevel*.35;
     bullets.push({mesh:shell,userData:{dir:forward,life:1.8,damage:6,owner:'p2',rocket:true,radius}});
     return;
   }
   if(player2Reloading)return;
   if(player2Ammo<=0){player2Reload();return;}
   player2LastShot=now;player2Ammo--;
-  const offsets=player2Form==='kangaroo'&&weaponLevel===1?[-Math.PI/4,0,Math.PI/4]:player2Form==='kangaroo'&&weaponLevel>=2?[-Math.PI/4,-Math.PI/8,0,Math.PI/8,Math.PI/4]:[0];
+  const offsets=player2Form==='kangaroo'&&weaponLevel===1?[-Math.PI/12,Math.PI/12]:player2Form==='kangaroo'&&weaponLevel>=2?[-Math.PI/12,-Math.PI/24,Math.PI/24,Math.PI/12]:[0];
   for(const offset of offsets){
     const a=base+offset,dir=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)).normalize();
     const bullet=new THREE.Mesh(bulletGeo,weaponLevel>=2?triadBulletMat:bulletMat);

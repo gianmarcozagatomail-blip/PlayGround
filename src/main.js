@@ -791,11 +791,9 @@ function shoot(){
     lastShot=now;
     const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
     const start=player.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.45);
-    const laser=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xff174f,toneMapped:false}));
-    laser.position.copy(start);laser.scale.set(.9,0.9,3.2);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
-    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:1.6,damage:4,owner:'p1',laser:true}});
-    const fm=new THREE.SpriteMaterial({map:flashTex,color:0xff174f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
-    const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(.7);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.04,maxLife:.04,maxScale:.7});
+    const laser=new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),new THREE.MeshBasicMaterial({color:0xff174f,toneMapped:false}));
+    laser.position.copy(start);laser.scale.set(.7,.7,2.4);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
+    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:.9,damage:4,owner:'p1',laser:true}});
     return;
   }
   if(form==='jaguar'){
@@ -1200,9 +1198,9 @@ function shootPlayer2(){
   if(player2Form==='kangaroo'&&weaponLevel>=3){
     if(now-player2LastShot<45)return;
     player2LastShot=now;
-    const laser=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xff174f,toneMapped:false}));
-    laser.position.copy(start);laser.scale.set(.9,.9,3.2);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
-    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:1.6,damage:4,owner:'p2',laser:true}});
+    const laser=new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),new THREE.MeshBasicMaterial({color:0xff174f,toneMapped:false}));
+    laser.position.copy(start);laser.scale.set(.7,.7,2.4);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
+    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:.9,damage:4,owner:'p2',laser:true}});
     return;
   }
   if(player2Form==='jaguar'){
@@ -1463,7 +1461,25 @@ function animate(now=performance.now()){
         continue;
       }
       b.userData.life-=dt;
-      if(b.userData.life<=0){scene.remove(b);bullets.splice(i,1);continue;}
+      if(b.userData.life<=0){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh.material.dispose();bullets.splice(i,1);continue;}
+      if(b.userData.laser){
+        const oldPosition=b.mesh.position.clone();
+        b.mesh.position.addScaledVector(b.userData.dir,48*dt);
+        let hit=false;
+        const segment=b.mesh.position.clone().sub(oldPosition);const segmentLengthSq=segment.lengthSq();
+        for(let j=enemies.length-1;j>=0;j--){
+          const e=enemies[j],enemyCenter=e.position.clone();enemyCenter.y+=1.05;
+          let hitDistance=.0;
+          if(segmentLengthSq>.000001){const toEnemy=enemyCenter.clone().sub(oldPosition);hitDistance=THREE.MathUtils.clamp(toEnemy.dot(segment)/segmentLengthSq,0,1);}
+          const closest=oldPosition.clone().addScaledVector(segment,hitDistance);
+          if(closest.distanceTo(enemyCenter)<=.62){
+            if(hurtEnemy(e,b.userData.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}
+            hit=true;break;
+          }
+        }
+        if(hit||Math.abs(b.mesh.position.x)>12||Math.abs(b.mesh.position.z)>12){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh.material.dispose();bullets.splice(i,1);}
+        continue;
+      }
       let hit=false;
       const total=36*dt,steps=Math.max(1,Math.ceil(total/.6));
       for(let s=0;s<steps&&!hit;s++){

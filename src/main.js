@@ -1119,7 +1119,12 @@ window.addEventListener('mousemove',e=>{
   if(pointerLocked){player.rotation.y-=e.movementX*.0032;}
   else{mouse.x=(e.clientX/innerWidth)*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;}
 });
-renderer.domElement.addEventListener('mousedown',e=>{if(running&&e.button===0&&!isTouchLayout())shoot();});
+renderer.domElement.addEventListener('contextmenu',e=>{if(running&&!isTouchLayout())e.preventDefault();});
+renderer.domElement.addEventListener('mousedown',e=>{
+  if(!running||isTouchLayout())return;
+  if(e.button===0)shoot();
+  else if(e.button===2)useAction();
+});
 
 const moveStick=document.getElementById('moveStick'),aimStick=document.getElementById('aimStick');
 const moveState={x:0,y:0,id:null},aimState={x:0,y:0,id:null};
@@ -1157,6 +1162,8 @@ window.addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   keys[e.code]=true;
   if(!running)return;
+  if(e.code==='KeyQ'&&!e.repeat)shoot();
+  if(e.code==='KeyE'&&!e.repeat)useAction();
   if(e.code==='KeyR')reload();
   if(e.code==='KeyB')useAction();
   if(e.code==='KeyC')changeForm();

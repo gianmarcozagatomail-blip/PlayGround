@@ -573,6 +573,8 @@ const humanShoesMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.58
 const humanHairMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.96,metalness:.01});
 const humanBackpackMat=new THREE.MeshStandardMaterial({color:0x111114,roughness:.78,metalness:.08});
 function addCurlyHair(target,material){
+  const crown=addMesh(target,new THREE.SphereGeometry(1,16,12),material,0,2.32,-.08);
+  crown.scale.set(.32,.20,.30);
   const curlGeometry=new THREE.SphereGeometry(.115,9,7);
   for(const y of [2.04,2.25]){
     const radiusX=y<2.1?.31:.27,radiusZ=y<2.1?.27:.23;
@@ -585,6 +587,16 @@ function addCurlyHair(target,material){
   }
   for(const [x,z,r] of [[-.18,-.10,.13],[0,-.12,.14],[.18,-.10,.13],[-.10,.04,.13],[.10,.04,.13],[0,.12,.12]]){
     addMesh(target,new THREE.SphereGeometry(r,9,7),material,x,2.36,z,0,0,0);
+  }
+}
+function addSmoothHair(target,material){
+  const crown=addMesh(target,new THREE.SphereGeometry(1,20,14),material,0,2.32,-.08);
+  crown.scale.set(.32,.20,.30);
+  const back=addMesh(target,new THREE.SphereGeometry(1,16,12),material,0,2.15,.095);
+  back.scale.set(.29,.29,.20);
+  for(const side of [-1,1]){
+    const lock=addMesh(target,new THREE.SphereGeometry(1,14,12),material,side*.245,2.16,-.055);
+    lock.scale.set(.105,.22,.21);
   }
 }
 const humanSharkRedMat=new THREE.MeshStandardMaterial({color:0xc81724,roughness:.65,metalness:.04});
@@ -627,8 +639,8 @@ const lexusHairMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.96,
 const lexusPantMat=new THREE.MeshStandardMaterial({color:0x66666a,roughness:.78,metalness:.05});
 addMesh(lexus,new THREE.CapsuleGeometry(.43,.74,7,12),lexusJacketMat,0,1.28,.05,0,0,0);
 addMesh(lexus,new THREE.SphereGeometry(.35,14,10),lexusSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
-// Ricci neri voluminosi sopra e dietro la testa, senza calotta che copra il viso.
-addCurlyHair(lexus,lexusHairMat);
+// Capelli neri lisci con copertura simile a PISCIO, sopra, sui lati e dietro.
+addSmoothHair(lexus,lexusHairMat);
 for(const s of [-1,1]){
   addMesh(lexus,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
   addMesh(lexus,new THREE.CapsuleGeometry(.095,.52,5,8),lexusSkinMat,s*.52,1.34,-.12,.22,0,s*.12);

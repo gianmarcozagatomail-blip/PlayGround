@@ -687,6 +687,7 @@ const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLA
 let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefreshAt=0,jumpState={active:false,t:0,duration:.62,start:null,end:null};
 let dashReadyAt=0,shake=0,fxLightTime=0,fxLightMax=.4,fxLightPeak=0,reloadToken=0;
 let walkPhase=0,movingAmt=0,selectedMode='singleplayer',selectedChar='jaguar';
+let p1CharChosen=false,p2CharChosen=false,selectedP1Char='jaguar',selectedP2Char='jaguar';
 const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[],piscioPuddles=[];
 const HUMAN_ACTION_COOLDOWN=8000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=5000,LEXUS_CRATE_DURATION=8000,LEXUS_CRATE_RADIUS=2.8;
 const glassPurpleMat=new THREE.MeshPhysicalMaterial({color:0xb98cff,transparent:true,opacity:.72,roughness:.12,metalness:.05,transmission:.25});
@@ -1247,11 +1248,11 @@ const previewData={
   lexus:['LEXUS','Arma primaria: palle di fuoco esplosive con area crescente.\nMossa speciale: impianto stereo che danneggia i nemici nell’area.']
 };
 function showAvatarSelection(){modeSelect.style.display='none';avatarSelect.style.display='block';charPreview.style.display='none';document.getElementById('controlsSelect').style.display='none';document.getElementById('controlsInfo').style.display='none';document.getElementById('panelSubtitle').textContent='scegli il tuo animale interiore :)';document.getElementById('playerChoiceLabel').textContent=selectedMode==='offline'?(p1CharChosen?'GIOCATORE 2 — SCEGLI':'GIOCATORE 1 — SCEGLI'):'';}
-document.querySelectorAll('.modeChoice').forEach(btn=>btn.addEventListener('click',()=>{selectedMode=btn.dataset.mode;p1CharChosen=false;p2CharChosen=false;waitingP2=false;showAvatarSelection();}));
-document.getElementById('modeBack').addEventListener('click',()=>{avatarSelect.style.display='none';charPreview.style.display='none';modeSelect.style.display='block';document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';});
+document.querySelectorAll('.modeChoice').forEach(btn=>btn.addEventListener('click',()=>{selectedMode=btn.dataset.mode;p1CharChosen=false;p2CharChosen=false;selectedP1Char='jaguar';selectedP2Char='jaguar';showAvatarSelection();}));
+document.getElementById('modeBack').addEventListener('click',()=>{avatarSelect.style.display='none';charPreview.style.display='none';modeSelect.style.display='block';p1CharChosen=false;p2CharChosen=false;document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';});
 document.querySelectorAll('.charChoice').forEach(btn=>btn.addEventListener('click',()=>{selectedChar=btn.dataset.char;document.querySelectorAll('.charChoice').forEach(b=>b.classList.toggle('active',b===btn));const [name,text]=previewData[selectedChar];document.getElementById('previewName').textContent=name;document.getElementById('previewText').innerHTML=text.replace('\n','<br>');avatarSelect.style.display='none';charPreview.style.display='block';document.getElementById('panelSubtitle').textContent='anteprima personaggio';}));
 document.getElementById('previewBack').addEventListener('click',()=>showAvatarSelection());
-document.getElementById('confirmChar').addEventListener('click',()=>{if(selectedMode==='offline'&&!p1CharChosen){p1CharChosen=true;selectedP2Char=selectedChar;waitingP2=true;showAvatarSelection();return;}if(selectedMode==='offline'&&!p2CharChosen){p2CharChosen=true;selectedP2Char=selectedChar;const p1=selectedP2Char;if(p1){}charPreview.style.display='none';startSelectedGame();return;}startSelectedGame();});
+document.getElementById('confirmChar').addEventListener('click',()=>{if(selectedMode==='offline'&&!p1CharChosen){selectedP1Char=selectedChar;p1CharChosen=true;document.querySelectorAll('.charChoice').forEach(b=>b.classList.remove('active'));showAvatarSelection();return;}if(selectedMode==='offline'&&!p2CharChosen){selectedP2Char=selectedChar;p2CharChosen=true;charPreview.style.display='none';startSelectedGame();return;}startSelectedGame();});
 document.getElementById('openControls').addEventListener('click',()=>{modeSelect.style.display='none';document.getElementById('controlsSelect').style.display='block';document.getElementById('panelSubtitle').textContent='comandi di gioco';});
 document.getElementById('phoneControls').addEventListener('click',()=>{document.getElementById('controlsSelect').style.display='none';document.getElementById('controlsInfo').style.display='block';document.getElementById('controlsText').innerHTML='TELEFONO: joystick sinistro per muovere; joystick destro per mirare e sparare.<br>Pulsanti: RIC. ricarica, CAMBIA forma, AZIONE abilità speciale.';});
 document.getElementById('pcControls').addEventListener('click',()=>{document.getElementById('controlsSelect').style.display='none';document.getElementById('controlsInfo').style.display='block';document.getElementById('controlsText').innerHTML='GIOCATORE 1: WASD muove, mouse mira/spara, C cambia, R ricarica, B azione, -Z mira/spara.<br>GIOCATORE 2: FRECCE muove, N spara, K cambia, J ricarica, M azione.';});
@@ -1263,7 +1264,9 @@ function startSelectedGame(){
   const p=document.getElementById('panel');p.style.display='none';
   document.getElementById('exitMenu').style.display='block';
   running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;weaponLevel=0;
-  form=selectedChar==='human'?'human':selectedChar==='lexus'?'lexus':selectedChar==='kangaroo'?'kangaroo':'jaguar';
+  const p1Selected=selectedMode==='offline'?selectedP1Char:selectedChar;
+  const p2Selected=selectedMode==='offline'?selectedP2Char:p1Selected;
+  form=p1Selected==='human'?'human':p1Selected==='lexus'?'lexus':p1Selected==='kangaroo'?'kangaroo':'jaguar';
   jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';
   jumpCharges=JUMP_MAX;jumpRefreshAt=0;jumpState.active=false;avatar.position.y=0;jaguarLegs.forEach(l=>l.rotation.x=0);rooLegs.forEach(l=>l.rotation.x=0);movingAmt=0;walkPhase=0;
   enemies.forEach(en=>scene.remove(en));enemies=[];
@@ -1274,7 +1277,7 @@ function startSelectedGame(){
   for(const flag of flags)scene.remove(flag.mesh);flags.length=0;
   clearEffects();reloadToken++;reloading=false;bombReadyAt=0;changeReadyAt=0;dashReadyAt=0;lastShot=0;waveTransition=false;keys={};
   player.position.set(0,0,8);player.rotation.y=0;player.userData={};
-  player2.position.set(2,0,8);player2.rotation.y=0;player2Form=selectedP2Char==='human'?'human':selectedChar==='lexus'?'lexus':selectedChar==='kangaroo'?'kangaroo':'jaguar';player2Ammo=30;player2Reloading=false;player2BombReadyAt=0;
+  player2.position.set(2,0,8);player2.rotation.y=0;player2Form=p2Selected==='human'?'human':p2Selected==='lexus'?'lexus':p2Selected==='kangaroo'?'kangaroo':'jaguar';player2Ammo=30;player2Reloading=false;player2BombReadyAt=0;
   if(avatar2.children[0])avatar2.children[0].visible=player2Form==='jaguar';if(avatar2.children[1])avatar2.children[1].visible=player2Form==='kangaroo';if(avatar2.children[2])avatar2.children[2].visible=player2Form==='human';if(avatar2.children[3])avatar2.children[3].visible=player2Form==='lexus';
   camera.position.copy(player.position).add(cameraOffset());camera.lookAt(player.position.x,1,player.position.z);
   camera2.position.copy(player2.position).add(cameraOffset());camera2.lookAt(player2.position.x,1,player2.position.z);

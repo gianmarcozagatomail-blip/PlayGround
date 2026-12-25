@@ -1071,39 +1071,65 @@ function startElevatorMusic(){
     if(elevatorAudioContext.state==='suspended')elevatorAudioContext.resume();
     if(elevatorNodes)return;
     const ctx=elevatorAudioContext,master=ctx.createGain(),compressor=ctx.createDynamicsCompressor();
-    compressor.threshold.value=-18;compressor.knee.value=10;compressor.ratio.value=4;
-    master.gain.value=.075;master.connect(compressor);compressor.connect(ctx.destination);
-
-    const melody=[],sub=[];
-    for(const frequency of [73.42,82.41,87.31,98]){
-      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sawtooth';osc.frequency.value=frequency;gain.gain.value=0;osc.connect(gain);gain.connect(master);osc.start();sub.push({osc,gain});
+    const reverb=ctx.createConvolver(),wet=ctx.createGain();
+    compressor.threshold.value=-18;compressor.knee.value=12;compressor.ratio.value=3.2;
+    master.gain.value=.075;wet.gain.value=.17;
+    const impulseLength=Math.floor(ctx.sampleRate*.55),impulse=ctx.createBuffer(2,impulseLength,ctx.sampleRate);
+    for(let channel=0;channel<2;channel++){
+      const data=impulse.getChannelData(channel);
+      for(let i=0;i<impulseLength;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/impulseLength,3.2);
     }
-    for(const frequency of [220,261.63,293.66,329.63,392]){
-      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.value=frequency;gain.gain.value=0;osc.connect(gain);gain.connect(master);osc.start();melody.push({osc,gain});
-    }
+    reverb.buffer=impulse;master.connect(compressor);master.connect(reverb);reverb.connect(wet);wet.connect(compressor);compressor.connect(ctx.destination);
 
-    const bars=[0,2,1,3];const minor=[293.66,349.23,392,466.16,392,349.23,311.13,349.23];
+    const pluck=(frequency,time,duration=.32,volume=.075,pan=0)=>{
+      const voice=ctx.createGain(),filter=ctx.createBiquadFilter(),panner=ctx.createStereoPanner();
+      const string=ctx.createOscillator(),harmonic=ctx.createOscillator();
+      string.type='triangle';string.frequency.setValueAtTime(frequency,time);
+      harmonic.type='sine';harmonic.frequency.setValueAtTime(frequency*2,time);
+      filter.type='lowpass';filter.frequency.setValueAtTime(Math.min(4200,frequency*9),time);filter.Q.value=.55;
+      panner.pan.value=pan;voice.gain.setValueAtTime(.0001,time);voice.gain.linearRampToValueAtTime(volume,time+.008);
+      voice.gain.exponentialRampToValueAtTime(.0001,time+duration);
+      string.connect(filter);harmonic.connect(filter);filter.connect(voice);voice.connect(panner);panner.connect(master);panner.connect(reverb);
+      string.start(time);harmonic.start(time);string.stop(time+duration+.03);harmonic.stop(time+duration+.03);
+    };
+    const chord=(notes,time)=>notes.forEach((note,index)=>pluck(note,time+index*.024,.24,.048,index===0?-.22:index===2?.22:0));
+    const kick=(time)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';
+      osc.frequency.setValueAtTime(125,time);osc.frequency.exponentialRampToValueAtTime(48,time+.13);
+      gain.gain.setValueAtTime(.16,time);gain.gain.exponentialRampToValueAtTime(.0001,time+.19);
+      osc.connect(gain);gain.connect(master);osc.start(time);osc.stop(time+.2);
+    };
+    const noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.10),ctx.sampleRate),noiseData=noiseBuffer.getChannelData(0);
+    for(let i=0;i<noiseData.length;i++)noiseData[i]=(Math.random()*2-1)*(1-i/noiseData.length);
+    const softSnare=(time)=>{
+      const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=noiseBuffer;
+      filter.type='bandpass';filter.frequency.value=1900;filter.Q.value=.7;
+      gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.045,time+.004);gain.gain.exponentialRampToValueAtTime(.0001,time+.085);
+      src.connect(filter);filter.connect(gain);gain.connect(master);src.start(time);src.stop(time+.09);
+    };
+
+    const progression=[
+      {bass:98,fifth:146.83,chord:[196,246.94,293.66]},
+      {bass:73.42,fifth:110,chord:[146.83,185,220]},
+      {bass:82.41,fifth:123.47,chord:[164.81,196,246.94]},
+      {bass:65.41,fifth:98,chord:[130.81,164.81,196]}
+    ];
+    const melody=[392,null,493.88,587.33,493.88,null,440,392,329.63,null,392,493.88,440,null,392,null,
+      392,null,440,493.88,587.33,null,493.88,440,392,null,329.63,392,440,null,392,null];
     let step=0;
-    elevatorNodes={melody,sub,master,compressor};
-    const playBeat=()=>{if(!elevatorNodes)return;const now=ctx.currentTime;
-      const bar=bars[Math.floor(step/8)%bars.length];
-
-      if(step%8===0||step%8===3||step%8===6){
-        const kick=ctx.createOscillator(),kg=ctx.createGain();kick.type='sine';kick.frequency.setValueAtTime(150,now);kick.frequency.exponentialRampToValueAtTime(48,now+.11);
-        kg.gain.setValueAtTime(.30,now);kg.gain.exponentialRampToValueAtTime(.0001,now+.16);kick.connect(kg);kg.connect(master);kick.start(now);kick.stop(now+.18);
-      }
-
-      if(step%8===2||step%8===4||step%8===7){
-        const hat=ctx.createOscillator(),hg=ctx.createGain(),hp=ctx.createBiquadFilter();hat.type='square';hat.frequency.value=7000+(step%3)*900;hp.type='highpass';hp.frequency.value=5200;
-        hg.gain.setValueAtTime(step%2?.10:.055,now);hg.gain.exponentialRampToValueAtTime(.0001,now+.025);hat.connect(hp);hp.connect(hg);hg.connect(master);hat.start(now);hat.stop(now+.03);
-      }
-
-      const subNode=sub[bar];subNode.osc.frequency.setTargetAtTime([73.42,82.41,87.31,98][bar],now,.012);subNode.gain.gain.cancelScheduledValues(now);subNode.gain.gain.setValueAtTime(.22,now);subNode.gain.gain.exponentialRampToValueAtTime(.0001,now+.18);
-
-      if(step%2===0){const note=minor[(step/2)%minor.length],node=melody[Math.floor(step/2)%melody.length];node.osc.frequency.setTargetAtTime(note,now,.018);node.gain.gain.cancelScheduledValues(now);node.gain.gain.setValueAtTime(.105,now);node.gain.gain.exponentialRampToValueAtTime(.0001,now+.22);}
+    elevatorNodes={master,compressor,reverb,wet};
+    const playBeat=()=>{
+      if(!elevatorNodes)return;
+      const now=ctx.currentTime,position=step%8,bar=Math.floor(step/8)%progression.length,phrase=progression[bar];
+      if(position===0||position===4)pluck(position===0?phrase.bass:phrase.fifth,now,.34,.105,-.12);
+      if(position===2||position===6)chord(phrase.chord,now);
+      const lead=melody[step%melody.length];
+      if(lead)pluck(lead,now,.42,.072,position<4?.16:-.16);
+      if(position===0)kick(now);
+      if(position===2||position===6)softSnare(now);
       step++;
     };
-    playBeat();elevatorTimer=setInterval(playBeat,214);
+    playBeat();elevatorTimer=setInterval(playBeat,273);
   }catch{}
 }
 let lexusAudioContext=null;

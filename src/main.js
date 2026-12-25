@@ -669,6 +669,9 @@ function spawnWave(){const t=document.getElementById('waveText');t.textContent='
 // ---------- Combat state & effects ----------
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[];
 let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0;
+let player2LastShot=0,player2Ammo=30,player2Reloading=false,player2BombReadyAt=0;
+let player2Lasers=[],p1Lasers=[];
+let player2Lasers=[],p1Lasers=[];
 const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLAST_RADIUS=3,POOP_DAMAGE=3,CHANGE_COOLDOWN=12000,JUMP_MAX=7,JUMP_COOLDOWN=10000;
 let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefreshAt=0,jumpState={active:false,t:0,duration:.62,start:null,end:null};
 let dashReadyAt=0,shake=0,fxLightTime=0,fxLightMax=.4,fxLightPeak=0,reloadToken=0;

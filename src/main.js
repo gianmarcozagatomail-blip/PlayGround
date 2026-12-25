@@ -583,7 +583,10 @@ const lexusPantMat=new THREE.MeshStandardMaterial({color:0x66666a,roughness:.78,
 addMesh(lexus,new THREE.CapsuleGeometry(.43,.74,7,12),lexusJacketMat,0,1.28,.05,0,0,0);
 addMesh(lexus,new THREE.SphereGeometry(.35,14,10),lexusSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
 addMesh(lexus,new THREE.SphereGeometry(.365,14,10),lexusDarkMat,0,2.25,-.07,0,0,0).scale.set(.92,.32,.92);
+addMesh(lexus,new THREE.SphereGeometry(.38,14,10),lexusDarkMat,0,2.12,-.05,0,0,0).scale.set(.96,.72,.96);
+addMesh(lexus,new THREE.SphereGeometry(.34,12,8),lexusDarkMat,0,2.28,-.11,0,0,0).scale.set(.98,.34,1.02);
 for(const s of [-1,1]){
+  addMesh(lexus,new THREE.SphereGeometry(.09,8,6),lexusDarkMat,s*.34,2.08,-.05,0,0,0);
   addMesh(lexus,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
   addMesh(lexus,new THREE.CapsuleGeometry(.115,.58,5,8),lexusSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
   addMesh(lexus,new THREE.CapsuleGeometry(.105,.48,5,8),lexusJacketMat,s*.58,1.02,-.28,.75,0,s*.18);
@@ -671,7 +674,7 @@ let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefresh
 let dashReadyAt=0,shake=0,fxLightTime=0,fxLightMax=.4,fxLightPeak=0,reloadToken=0;
 let walkPhase=0,movingAmt=0,selectedMode='singleplayer',selectedChar='jaguar';
 const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[];
-const HUMAN_ACTION_COOLDOWN=15000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=18000,LEXUS_CRATE_DURATION=8000,LEXUS_CRATE_RADIUS=2.8;
+const HUMAN_ACTION_COOLDOWN=15000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=5000,LEXUS_CRATE_DURATION=8000,LEXUS_CRATE_RADIUS=2.8;
 const glassPurpleMat=new THREE.MeshPhysicalMaterial({color:0xb98cff,transparent:true,opacity:.72,roughness:.12,metalness:.05,transmission:.25});
 const liquidPurpleMat=new THREE.MeshStandardMaterial({color:0x6f32ba,emissive:0x35106b,emissiveIntensity:.8,roughness:.25,metalness:.15});
 const allyMat=new THREE.MeshStandardMaterial({color:0x9f74ff,roughness:.55,metalness:.18});
@@ -744,7 +747,7 @@ function shoot(){
     const start=player.position.clone().add(new THREE.Vector3(.28,1.42,0)).addScaledVector(forward,1.35);
     const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));
     fireball.position.copy(start);scene.add(fireball);
-    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now});
+    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now,radius:.22});
     const fm=new THREE.SpriteMaterial({map:flashTex,color:0xff681f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
     const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(.9);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.06,maxLife:.06,maxScale:.9});
     return;
@@ -1099,7 +1102,7 @@ function shootPlayer2(){
     player2LastShot=now;
     const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));
     fireball.position.copy(start);scene.add(fireball);
-    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now,owner:'p2'});
+    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now,owner:'p2',radius:.22});
     return;
   }
   if(player2Form==='human'){
@@ -1221,7 +1224,7 @@ function updateEffects(dt){
   for(let i=lexusFireballs.length-1;i>=0;i--){
     const b=lexusFireballs[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,b.speed*dt);
     let hit=false;
-    for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(e.position.distanceToSquared(b.mesh.position)<.38*.38){if(hurtEnemy(e,b.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}hit=true;break;}}
+    for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];const enemyPos=e.position.clone();enemyPos.y+=.9;const hitRadius=b.radius+.38;if(enemyPos.distanceToSquared(b.mesh.position)<hitRadius*hitRadius){if(hurtEnemy(e,b.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}hit=true;break;}}
     if(hit||b.life<=0){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh.material.dispose();lexusFireballs.splice(i,1);}
   }
   for(let i=lexusCrates.length-1;i>=0;i--){

@@ -838,8 +838,9 @@ function updateChangeHUD(){
 function changeForm(){
   if(!running)return;const now=performance.now();if(now<changeReadyAt)return;
   changeReadyAt=now+CHANGE_COOLDOWN;
-  const forms=['jaguar','kangaroo','human','lexus'];
-  const i=forms.indexOf(form);form=forms[(i+1)%forms.length];
+  if(form==='jaguar'||form==='kangaroo')form=form==='jaguar'?'kangaroo':'jaguar';
+  else if(form==='human'||form==='lexus')form=form==='human'?'lexus':'human';
+  else form='jaguar';
   jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';
   jumpState.active=false;avatar.position.y=0;jumpRefreshAt=0;if(form==='kangaroo')jumpCharges=JUMP_MAX;
   updateActionHUD();updateChangeHUD();
@@ -933,20 +934,45 @@ function deployHumanFlag(){
     scene.add(ally);allies.push(ally);
   }
 }
+function createLexusStereo(owner){
+  const stereo=new THREE.Group();stereo.position.set(owner.position.x,.06,owner.position.z);stereo.rotation.y=owner.rotation.y;
+  const cabinet=new THREE.MeshStandardMaterial({color:0x171820,roughness:.38,metalness:.28});
+  const grill=new THREE.MeshStandardMaterial({color:0x08090c,roughness:.72,metalness:.48});
+  const accent=new THREE.MeshStandardMaterial({color:0xff3b18,roughness:.32,metalness:.55,emissive:0x771400,emissiveIntensity:.8});
+  addMesh(stereo,new THREE.BoxGeometry(1.55,.95,1.2),cabinet,0,.48,0,false,false,false,false);
+  for(const x of [-.48,.48]){
+    addMesh(stereo,new THREE.CylinderGeometry(.34,.34,.12,20),grill,x,.58,.61,Math.PI/2,0,0,false,false,false,false);
+    addMesh(stereo,new THREE.CylinderGeometry(.16,.16,.13,18),accent,x,.58,.675,Math.PI/2,0,0,false,false,false,false);
+  }
+  addMesh(stereo,new THREE.BoxGeometry(.32,.16,.08),accent,0,.15,.62,false,false,false,false);
+  for(const x of [-.58,-.38,-.18,.02,.22,.42,.62])addMesh(stereo,new THREE.BoxGeometry(.055,.055,.03),grill,x,.86,.62,false,false,false,false);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(LEXUS_CRATE_RADIUS-.12,LEXUS_CRATE_RADIUS,32),new THREE.MeshBasicMaterial({color:0xff7a28,transparent:true,opacity:.52,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;stereo.add(ring);
+  return {stereo,ring};
+}
+let lexusAudioContext=null;
+function startLexusStereoSound(){
+  try{
+    lexusAudioContext ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(lexusAudioContext.state==='suspended')lexusAudioContext.resume();
+    const ctx=lexusAudioContext,gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+    gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.075,ctx.currentTime+.12);gain.gain.setValueAtTime(.075,ctx.currentTime+LEXUS_CRATE_DURATION/1000-.25);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+LEXUS_CRATE_DURATION/1000);
+    filter.type='lowpass';filter.frequency.value=260;
+    const oscillators=[];for(const [frequency,type] of [[55,'sawtooth'],[82.41,'triangle'],[110,'square']]){const osc=ctx.createOscillator();osc.type=type;osc.frequency.value=frequency;osc.connect(filter);oscillators.push(osc);osc.start();}
+    filter.connect(gain);gain.connect(ctx.destination);
+    return {gain,filter,oscillators};
+  }catch{return null;}
+}
+function stopLexusStereoSound(sound){
+  if(!sound)return;for(const osc of sound.oscillators){try{osc.stop();}catch{}}try{sound.filter.disconnect();sound.gain.disconnect();}catch{}
+}
 function deployLexusCrate(){
   if(!running||form!=='lexus')return;
   const now=performance.now();if(now<bombReadyAt)return;bombReadyAt=now+LEXUS_ACTION_COOLDOWN;updateActionHUD();
-  const crate=new THREE.Group();crate.position.set(player.position.x,.06,player.position.z);crate.rotation.y=player.rotation.y;
-  const wood=new THREE.MeshStandardMaterial({color:0x8f4e25,roughness:.78,metalness:.12});
-  const metal=new THREE.MeshStandardMaterial({color:0x303139,roughness:.48,metalness:.72});
-  addMesh(crate,new THREE.BoxGeometry(1.55,.95,1.55),wood,0,.48,0,false,false,false,false);
-  for(const y of [.12,.84])addMesh(crate,new THREE.BoxGeometry(1.62,.09,1.62),metal,0,y,0,false,false,false,false);
-  for(const x of [-.72,.72])for(const z of [-.72,.72])addMesh(crate,new THREE.BoxGeometry(.08,.98,.08),metal,x,.49,z,false,false,false,false);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(LEXUS_CRATE_RADIUS-.12,LEXUS_CRATE_RADIUS,32),new THREE.MeshBasicMaterial({color:0xff7a28,transparent:true,opacity:.52,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;crate.add(ring);
-  scene.add(crate);lexusCrates.push({mesh:crate,expires:now+LEXUS_CRATE_DURATION,nextDamage:now+500,x:crate.position.x,z:crate.position.z,ring});
+  const {stereo,ring}=createLexusStereo(player);const sound=startLexusStereoSound();scene.add(stereo);lexusCrates.push({mesh:stereo,expires:now+LEXUS_CRATE_DURATION,nextDamage:now+500,x:stereo.position.x,z:stereo.position.z,ring,sound});
 }
 function useAction(){if(!running)return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else detonateBomb();}
 function clearEffects(){
+  for(const crate of lexusCrates)stopLexusStereoSound(crate.sound);
   clearExplosions();clearPoops();
   for(const s of smokes){scene.remove(s.sprite);s.sprite.material.dispose();}smokes=[];
   for(const f of fires){scene.remove(f.sprite);f.sprite.material.dispose();}fires=[];
@@ -1031,8 +1057,9 @@ window.addEventListener('keyup',e=>keys[e.code]=false);
 
 function changePlayer2Form(){
   if(!running)return;
-  const forms=['jaguar','kangaroo','human','lexus'];
-  const i=forms.indexOf(player2Form);player2Form=forms[(i+1)%forms.length];
+  if(player2Form==='jaguar'||player2Form==='kangaroo')player2Form=player2Form==='jaguar'?'kangaroo':'jaguar';
+  else if(player2Form==='human'||player2Form==='lexus')player2Form=player2Form==='human'?'lexus':'human';
+  else player2Form='jaguar';
   const kids=[...avatar2.children];
   kids.forEach((g,i)=>g.visible=i===0?player2Form==='jaguar':i===1?player2Form==='kangaroo':i===2?player2Form==='human':i===3?player2Form==='lexus':false);
 }
@@ -1047,10 +1074,9 @@ function deployHumanFlagP2(){
   flag.position.copy(base);flag.position.y=.02;scene.add(flag);flags.push({mesh:flag,expires:now+HUMAN_ALLY_DURATION,clothParts,deployAt:now});
 }
 function deployLexusCrateP2(){
+  if(!running||player2Form!=='lexus')return;
   const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+LEXUS_ACTION_COOLDOWN;
-  const crate=new THREE.Group();crate.position.set(player2.position.x,.06,player2.position.z);const wood=new THREE.MeshStandardMaterial({color:0x8f4e25,roughness:.78,metalness:.12}),metal=new THREE.MeshStandardMaterial({color:0x303139,roughness:.48,metalness:.72});
-  addMesh(crate,new THREE.BoxGeometry(1.55,.95,1.55),wood,0,.48,0,false,false,false,false);for(const y of [.12,.84])addMesh(crate,new THREE.BoxGeometry(1.62,.09,1.62),metal,0,y,0,false,false,false,false);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(LEXUS_CRATE_RADIUS-.12,LEXUS_CRATE_RADIUS,32),new THREE.MeshBasicMaterial({color:0xff7a28,transparent:true,opacity:.52,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;crate.add(ring);scene.add(crate);lexusCrates.push({mesh:crate,expires:now+LEXUS_CRATE_DURATION,nextDamage:now+500,x:crate.position.x,z:crate.position.z,ring});
+  const {stereo,ring}=createLexusStereo(player2);const sound=startLexusStereoSound();scene.add(stereo);lexusCrates.push({mesh:stereo,expires:now+LEXUS_CRATE_DURATION,nextDamage:now+500,x:stereo.position.x,z:stereo.position.z,ring,sound});
 }
 function detonateBombP2(){
   const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+BOMB_COOLDOWN;
@@ -1120,7 +1146,7 @@ function startSelectedGame(){
   enemies.forEach(en=>scene.remove(en));enemies=[];
   for(const cup of glassProjectiles){scene.remove(cup.mesh);cup.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}glassProjectiles.length=0;
   for(const ball of lexusFireballs)scene.remove(ball.mesh);lexusFireballs.length=0;
-  for(const crate of lexusCrates)scene.remove(crate.mesh);lexusCrates.length=0;
+  for(const crate of lexusCrates){stopLexusStereoSound(crate.sound);scene.remove(crate.mesh);}lexusCrates.length=0;
   for(const ally of allies)scene.remove(ally);allies.length=0;
   for(const flag of flags)scene.remove(flag.mesh);flags.length=0;
   clearEffects();reloadToken++;reloading=false;bombReadyAt=0;changeReadyAt=0;dashReadyAt=0;lastShot=0;waveTransition=false;keys={};
@@ -1201,7 +1227,7 @@ function updateEffects(dt){
     const c=lexusCrates[i];
     if(nowMs>=c.nextDamage){c.nextDamage=nowMs+650;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];const dx=e.position.x-c.x,dz=e.position.z-c.z;if(dx*dx+dz*dz<=LEXUS_CRATE_RADIUS*LEXUS_CRATE_RADIUS){if(hurtEnemy(e,1)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}}}updateHUD();}
     const pulse=1+Math.sin(nowMs*.008)*.06;c.ring.scale.setScalar(pulse);
-    if(nowMs>=c.expires){scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});lexusCrates.splice(i,1);}
+    if(nowMs>=c.expires){stopLexusStereoSound(c.sound);scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});lexusCrates.splice(i,1);}
   }
 }
 

@@ -1301,9 +1301,9 @@ function animate(now=performance.now()){
       renderer.setViewport(innerWidth/2,0,innerWidth/2,innerHeight);renderer.setScissor(innerWidth/2,0,innerWidth/2,innerHeight);
       camera2.aspect=(innerWidth/2)/innerHeight;camera2.updateProjectionMatrix();renderer.render(scene,camera2);
     }else{
-      renderer.setViewport(0,0,innerWidth,innerHeight/2);renderer.setScissor(0,0,innerWidth,innerHeight/2);
-      camera.aspect=innerWidth/(innerHeight/2);camera.updateProjectionMatrix();renderer.render(scene,camera);
       renderer.setViewport(0,innerHeight/2,innerWidth,innerHeight/2);renderer.setScissor(0,innerHeight/2,innerWidth,innerHeight/2);
+      camera.aspect=innerWidth/(innerHeight/2);camera.updateProjectionMatrix();renderer.render(scene,camera);
+      renderer.setViewport(0,0,innerWidth,innerHeight/2);renderer.setScissor(0,0,innerWidth,innerHeight/2);
       camera2.aspect=innerWidth/(innerHeight/2);camera2.updateProjectionMatrix();renderer.render(scene,camera2);
     }
     renderer.setScissorTest(false);

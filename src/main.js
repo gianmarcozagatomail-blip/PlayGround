@@ -587,6 +587,12 @@ for(const s of [-1,1]){
   addMesh(human,new THREE.CapsuleGeometry(.16,.58,5,8),humanPantMat,s*.24,.58,.05,-.08,0,0);
   addMesh(human,new THREE.BoxGeometry(.34,.18,.55),humanShoesMat,s*.24,.12,-.1);
 }
+// PISCIO: bicchiere con liquido viola nella mano destra.
+const humanGlassMat=new THREE.MeshPhysicalMaterial({color:0xd9efff,transparent:true,opacity:.38,roughness:.12,metalness:.05,transmission:.35,thickness:.12});
+const humanPurpleMat=new THREE.MeshStandardMaterial({color:0x8f43d7,emissive:0x5a188e,emissiveIntensity:.75,roughness:.28,metalness:.02});
+addMesh(human,new THREE.CylinderGeometry(.12,.095,.28,12,1,true),humanGlassMat,.58,.72,-.53,0,0,0);
+addMesh(human,new THREE.CircleGeometry(.095,12),humanPurpleMat,.58,.875,-.53,-Math.PI/2,0,0,false,false);
+addMesh(human,new THREE.CylinderGeometry(.098,.098,.16,12),humanPurpleMat,.58,.79,-.53,0,0,0);
 
 const lexus=new THREE.Group();lexus.visible=false;lexus.name='Lexus';avatar.add(lexus);
 const lexusSkinMat=new THREE.MeshStandardMaterial({color:0xc69a72,roughness:.72,metalness:.02});
@@ -606,6 +612,11 @@ for(const s of [-1,1]){
   addMesh(lexus,new THREE.CapsuleGeometry(.16,.58,5,8),lexusPantMat,s*.24,.58,.05,-.08,0,0);
   addMesh(lexus,new THREE.BoxGeometry(.34,.18,.55),lexusDarkMat,s*.24,.12,-.1);
 }
+// LEXUS: palla di fuoco nella mano destra.
+const lexusFireMat=new THREE.MeshStandardMaterial({color:0xff7a20,emissive:0xff3b08,emissiveIntensity:2.8,roughness:.22,metalness:.05});
+const lexusFireCoreMat=new THREE.MeshStandardMaterial({color:0xfff0a0,emissive:0xffbd3a,emissiveIntensity:3.8,roughness:.18,metalness:.02});
+addMesh(lexus,new THREE.SphereGeometry(.18,12,9),lexusFireMat,.58,.82,-.72,0,0,0);
+addMesh(lexus,new THREE.SphereGeometry(.09,10,8),lexusFireCoreMat,.58,.82,-.72,0,0,0,false,false);
 
 {
   let base=new THREE.Vector3(0,.82,.55);
@@ -1321,6 +1332,8 @@ function shootPlayer2(){
 const modeSelect=document.getElementById('modeSelect'),avatarSelect=document.getElementById('avatarSelect'),charPreview=document.getElementById('charPreview');
 document.addEventListener('pointerdown',startElevatorMusic,{once:true});
 document.addEventListener('keydown',startElevatorMusic,{once:true});
+let characterCategory='human';
+
 const previewData={
   jaguar:['JAGUAR','Arma primaria: lanciarazzi. Colpisce a distanza con esplosioni ad area.\nMossa speciale: bomba che danneggia tutti i nemici nelle vicinanze.'],
   kangaroo:['CANGURO','Arma primaria: carabina a raffica, più precisa ai livelli superiori.\nMossa speciale: salto agile e pooo che esplode quando azionato.'],
@@ -1394,7 +1407,8 @@ const stopAvatarPreviewDrag=event=>{
 previewAvatarMount.addEventListener('pointerup',stopAvatarPreviewDrag);
 previewAvatarMount.addEventListener('pointercancel',stopAvatarPreviewDrag);
 previewAvatarMount.addEventListener('lostpointercapture',()=>{previewDrag=false;previewAvatarMount.classList.remove('dragging');});
-function renderCharacterResults(category='human'){
+function renderCharacterResults(category=characterCategory){
+  characterCategory=category;
   const characters=category==='human'?['human','lexus']:['jaguar','kangaroo'];
   const results=document.getElementById('characterResults');
   results.innerHTML=characters.map(char=>`<button type="button" class="charChoice" data-char="${char}">${previewData[char][0]}</button>`).join('');
@@ -1410,7 +1424,7 @@ function renderCharacterResults(category='human'){
     document.getElementById('panelSubtitle').textContent='anteprima personaggio';
   }));
 }
-function showAvatarSelection(){modeSelect.style.display='none';avatarSelect.style.display='block';charPreview.style.display='none';document.getElementById('controlsSelect').style.display='none';document.getElementById('controlsInfo').style.display='none';document.getElementById('panelSubtitle').textContent='scegli il tuo personaggio';document.getElementById('playerChoiceLabel').textContent=selectedMode==='offline'?(p1CharChosen?'GIOCATORE 2 — SCEGLI':'GIOCATORE 1 — SCEGLI'):'';renderCharacterResults('human');}
+function showAvatarSelection(){modeSelect.style.display='none';avatarSelect.style.display='block';charPreview.style.display='none';document.getElementById('controlsSelect').style.display='none';document.getElementById('controlsInfo').style.display='none';document.getElementById('panelSubtitle').textContent='scegli il tuo personaggio';document.getElementById('playerChoiceLabel').textContent=selectedMode==='offline'?(p1CharChosen?'GIOCATORE 2 — SCEGLI':'GIOCATORE 1 — SCEGLI'):'';renderCharacterResults(characterCategory);}
 document.querySelectorAll('.modeChoice').forEach(btn=>btn.addEventListener('click',()=>{selectedMode=btn.dataset.mode;p1CharChosen=false;p2CharChosen=false;selectedP1Char='jaguar';selectedP2Char='jaguar';showAvatarSelection();}));
 document.getElementById('modeBack').addEventListener('click',()=>{avatarSelect.style.display='none';charPreview.style.display='none';modeSelect.style.display='block';p1CharChosen=false;p2CharChosen=false;document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';});
 document.querySelectorAll('.characterCategory').forEach(btn=>btn.addEventListener('click',()=>renderCharacterResults(btn.dataset.category)));

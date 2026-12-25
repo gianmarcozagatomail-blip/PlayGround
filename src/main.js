@@ -669,8 +669,7 @@ function spawnWave(){const t=document.getElementById('waveText');t.textContent='
 // ---------- Combat state & effects ----------
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[];
 let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0;
-let player2LastShot=0,player2Ammo=30,player2Reloading=false,player2BombReadyAt=0;
-let player2Lasers=[],p1Lasers=[];
+let player2BombReadyAt=0;
 let player2Lasers=[],p1Lasers=[];
 const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLAST_RADIUS=3,POOP_DAMAGE=3,CHANGE_COOLDOWN=12000,JUMP_MAX=7,JUMP_COOLDOWN=10000;
 let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefreshAt=0,jumpState={active:false,t:0,duration:.62,start:null,end:null};
@@ -785,7 +784,35 @@ function shoot(){
     const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(.7);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.05,maxLife:.05,maxScale:.7});
     return;
   }
-  const cooldown=weapon===1?430:weapon===2?175:95,now=performance.now();
+  const now=performance.now();
+  if(form==='kangaroo'&&weaponLevel>=3){
+    const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
+    const start=player.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.45);
+    const end=start.clone().addScaledVector(forward,20);
+    const geometry=new THREE.BufferGeometry().setFromPoints([start,end]);
+    const laser=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xff174f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending}));
+    scene.add(laser);p1Lasers.push({line:laser,expires:now+80});
+    for(let i=enemies.length-1;i>=0;i--){
+      const e=enemies[i],to=e.position.clone().sub(start),along=to.dot(forward);
+      if(along>0&&along<20&&to.distanceTo(forward.clone().multiplyScalar(along).add(start))<.55){scene.remove(e);enemies.splice(i,1);onEnemyKilled();}
+    }
+    lastShot=now;
+    return;
+  }
+  if(form==='jaguar'){
+    if(now-lastShot<3000)return;
+    lastShot=now;
+    const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
+    const start=player.position.clone().add(new THREE.Vector3(0,1.25,0)).addScaledVector(forward,1.85);
+    const shell=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),new THREE.MeshStandardMaterial({color:0xff3b18,emissive:0x771100,emissiveIntensity:1.4,roughness:.35}));
+    shell.position.copy(start);scene.add(shell);
+    const radius=3+weaponLevel*1.25;
+    bullets.push({mesh:shell,userData:{dir:forward,life:1.8,damage:6,owner:'p1',rocket:true,radius}});
+    const fm=new THREE.SpriteMaterial({map:flashTex,color:0xff7a24,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
+    const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(1.8);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.09,maxLife:.09,maxScale:1.8});
+    return;
+  }
+  const cooldown=weapon===1?430:weapon===2?175:95;
   if(now-lastShot<cooldown)return;
   if(ammo<=0){reload();return;}
   lastShot=now;ammo-=weapon===1?2:1;updateHUD();
@@ -799,7 +826,8 @@ function shoot(){
   const casing=new THREE.Mesh(casingGeo,brassMat);casing.position.copy(start).addScaledVector(forward,-.35).addScaledVector(right,.2);casing.rotation.set(rnd()*3,rnd()*3,rnd()*3);scene.add(casing);
   casings.push({mesh:casing,vel:right.clone().multiplyScalar(.9+rnd()*.8).addScaledVector(forward,-.35).add(new THREE.Vector3(0,1.3+rnd()*.6,0)),spin:new THREE.Vector3((rnd()-.5)*16,(rnd()-.5)*16,(rnd()-.5)*16),life:1.1});
   if(casings.length>50){const old=casings.shift();scene.remove(old.mesh);}
-  const offsets=weapon===2?[-Math.PI/4,0,Math.PI/4]:[0];
+  const kangarooExtra=form==='kangaroo'&&weaponLevel>=2;
+  const offsets=kangarooExtra?[-Math.PI/4,-Math.PI/8,0,Math.PI/8,Math.PI/4]:weapon===2?[-Math.PI/4,0,Math.PI/4]:[0];
   for(const offset of offsets){
     const a=base+offset,dir=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)).normalize();
     const b=new THREE.Mesh(bulletGeo,weapon===2?triadBulletMat:bulletMat);
@@ -822,12 +850,14 @@ function hurtEnemy(e,dmg){
 }
 function onEnemyKilled(){
   kills++;hp=Math.min(100,hp+2);score+=100*wave;
-  const level=Math.floor(kills/10);
+  const level=Math.min(3,Math.floor(kills/10));
   if(level>weaponLevel){
-    weaponLevel=level;weapon=2;
+    weaponLevel=level;
+    const names=['POTENZIAMENTO DA RIMASTI','Potenziamento da Prod Ghey','Potenziamento da Feroci'];
+    const title=weaponLevel===1?names[0]:weaponLevel===2?names[1]:names[2];
     const t=document.getElementById('waveText');
-    t.textContent='POTENZIAMENTO DA RIMASTI · LIVELLO '+weaponLevel;
-    setTimeout(()=>{if(running&&t.textContent.startsWith('POTENZIAMENTO DA RIMASTI'))t.textContent='';},2200);
+    t.textContent=title+' · LIVELLO '+weaponLevel;
+    setTimeout(()=>{if(running&&t.textContent.startsWith(title))t.textContent='';},2200);
   }
   updateHUD();
 }
@@ -1093,7 +1123,6 @@ function changePlayer2Form(){
   const kids=[...avatar2.children];
   kids.forEach((g,i)=>g.visible=i===0?player2Form==='jaguar':i===1?player2Form==='kangaroo':i===2?player2Form==='human':i===3?player2Form==='lexus':false);
 }
-let player2BombReadyAt=0;
 function deployHumanFlagP2(){
   const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+HUMAN_ACTION_COOLDOWN;
   const base=player2.position.clone();
@@ -1141,12 +1170,37 @@ function shootPlayer2(){
     cup.position.copy(start);scene.add(cup);glassProjectiles.push({mesh:cup,dir:forward.clone(),life:1.8,speed:11,damage:2,owner:'p2'});
     return;
   }
+  if(player2Form==='kangaroo'&&weaponLevel>=3){
+    const end=player2.position.clone().addScaledVector(forward,20);
+    const geometry=new THREE.BufferGeometry().setFromPoints([start,end]);
+    const laser=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xff174f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending}));
+    scene.add(laser);player2Lasers.push({line:laser,expires:now+80});
+    for(let i=enemies.length-1;i>=0;i--){
+      const e=enemies[i],to=e.position.clone().sub(start),along=to.dot(forward);
+      if(along>0&&along<20&&to.distanceTo(forward.clone().multiplyScalar(along).add(start))<.55){scene.remove(e);enemies.splice(i,1);onEnemyKilled();}
+    }
+    player2LastShot=now;
+    return;
+  }
+  if(player2Form==='jaguar'){
+    if(now-player2LastShot<3000)return;
+    player2LastShot=now;
+    const shell=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),new THREE.MeshStandardMaterial({color:0xff3b18,emissive:0x771100,emissiveIntensity:1.4,roughness:.35}));
+    shell.position.copy(start);scene.add(shell);
+    const radius=3+weaponLevel*1.25;
+    bullets.push({mesh:shell,userData:{dir:forward,life:1.8,damage:6,owner:'p2',rocket:true,radius}});
+    return;
+  }
   if(player2Reloading)return;
   if(player2Ammo<=0){player2Reload();return;}
   player2LastShot=now;player2Ammo--;
-  const bullet=new THREE.Mesh(bulletGeo,bulletMat);
-  bullet.quaternion.setFromUnitVectors(UP,forward);bullet.position.copy(start).addScaledVector(forward,.62);
-  bullet.userData={dir:forward,life:1.15,damage:1,owner:'p2'};scene.add(bullet);bullets.push(bullet);
+  const offsets=player2Form==='kangaroo'&&weaponLevel>=2?[-Math.PI/4,-Math.PI/8,0,Math.PI/8,Math.PI/4]:[0];
+  for(const offset of offsets){
+    const a=base+offset,dir=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)).normalize();
+    const bullet=new THREE.Mesh(bulletGeo,weaponLevel>=2?triadBulletMat:bulletMat);
+    bullet.quaternion.setFromUnitVectors(UP,dir);bullet.position.copy(start).addScaledVector(dir,.62);
+    bullet.userData={dir,life:1.15,damage:1,owner:'p2'};scene.add(bullet);bullets.push(bullet);
+  }
 }
 
 document.querySelectorAll('.modeChoice').forEach(btn=>btn.addEventListener('click',()=>{
@@ -1246,6 +1300,9 @@ function updateEffects(dt){
     if(f.life<=0){scene.remove(f.sprite);f.sprite.material.dispose();muzzleFlashes.splice(i,1);continue;}
     const k=f.life/f.maxLife;f.sprite.material.opacity=k;f.sprite.scale.setScalar(f.maxScale*(1+(1-k)*.35));
   }
+  for(const lasers of [p1Lasers,player2Lasers]){
+    for(let i=lasers.length-1;i>=0;i--){if(nowMs>=lasers[i].expires){scene.remove(lasers[i].line);lasers[i].line.geometry.dispose();lasers[i].line.material.dispose();lasers.splice(i,1);}}
+  }
   if(poops.length){const pt=performance.now()*.004,ps=1+Math.sin(pt)*.06;poopRingMat.opacity=.4+Math.sin(pt)*.1;for(const p of poops)p.ring.scale.setScalar(POOP_RADIUS*ps);}
 
   const nowMs=performance.now();
@@ -1342,7 +1399,20 @@ function animate(now=performance.now()){
     if(shake>0)shake*=Math.exp(-dt*7.5);
 
     for(let i=bullets.length-1;i>=0;i--){
-      const b=bullets[i];b.userData.life-=dt;
+      const b=bullets[i];
+      if(b.userData?.rocket){
+        b.userData.life-=dt;b.mesh.position.addScaledVector(b.userData.dir,15*dt);
+        let impact=false;
+        for(const e of enemies){const d=e.position.distanceTo(b.mesh.position);if(d<.75+e.userData.radius){impact=true;break;}}
+        if(impact||b.userData.life<=0||Math.abs(b.mesh.position.x)>12||Math.abs(b.mesh.position.z)>12){
+          const cx=b.mesh.position.x,cz=b.mesh.position.z,radius=b.userData.radius;
+          spawnExplosionVisual(cx,cz,radius,'bomb');
+          for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=e.position.x-cx,dz=e.position.z-cz;if(dx*dx+dz*dz<=radius*radius){if(hurtEnemy(e,b.userData.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}}}
+          scene.remove(b.mesh);bullets.splice(i,1);updateHUD();
+        }
+        continue;
+      }
+      b.userData.life-=dt;
       if(b.userData.life<=0){scene.remove(b);bullets.splice(i,1);continue;}
       let hit=false;
       const total=36*dt,steps=Math.max(1,Math.ceil(total/.6));

@@ -1018,18 +1018,24 @@ function createLexusStereo(owner){
   return {stereo,ring};
 }
 let elevatorAudioContext=null,elevatorNodes=null,elevatorTimer=null;
+function setElevatorMusicIntensity(intense){
+  if(!elevatorNodes)return;
+  const ctx=elevatorAudioContext,now=ctx.currentTime;
+  elevatorNodes.master.gain.cancelScheduledValues(now);
+  elevatorNodes.master.gain.setTargetAtTime(intense?.004:.022,now,.08);
+}
 function startElevatorMusic(){
   try{
     elevatorAudioContext ||= new (window.AudioContext||window.webkitAudioContext)();
     if(elevatorAudioContext.state==='suspended')elevatorAudioContext.resume();
     if(elevatorNodes)return;
     const ctx=elevatorAudioContext,master=ctx.createGain(),filter=ctx.createBiquadFilter();
-    master.gain.value=.018;filter.type='lowpass';filter.frequency.value=900;filter.connect(master);master.connect(ctx.destination);
+    master.gain.value=.022;filter.type='lowpass';filter.frequency.value=1250;filter.connect(master);master.connect(ctx.destination);
     const oscillators=[];for(const frequency of [261.63,329.63,392,523.25]){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.value=0;osc.connect(gain);gain.connect(filter);osc.start();oscillators.push({osc,gain});}
     const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,493.88,440,392,329.63,293.66];let index=0;
     elevatorNodes={oscillators,master,filter};
-    const playNote=()=>{if(!elevatorNodes)return;const now=ctx.currentTime,frequency=notes[index++%notes.length];for(const [i,n] of elevatorNodes.oscillators.entries()){n.osc.frequency.setTargetAtTime(frequency*(i?0.5:1),now,.08);n.gain.gain.cancelScheduledValues(now);n.gain.gain.setTargetAtTime(i===0?.38:0,now,.08);}elevatorNodes.oscillators[0].gain.gain.setTargetAtTime(.38,now+.08,.12);};
-    playNote();elevatorTimer=setInterval(playNote,1700);
+    const playNote=()=>{if(!elevatorNodes)return;const now=ctx.currentTime,frequency=notes[index++%notes.length];for(const [i,n] of elevatorNodes.oscillators.entries()){n.osc.frequency.setTargetAtTime(frequency*(i?0.5:1),now,.045);n.gain.gain.cancelScheduledValues(now);n.gain.gain.setTargetAtTime(i===0?.44:0,now,.045);}elevatorNodes.oscillators[0].gain.gain.setTargetAtTime(.44,now+.055,.09);};
+    playNote();elevatorTimer=setInterval(playNote,850);
   }catch{}
 }
 let lexusAudioContext=null;
@@ -1037,16 +1043,35 @@ function startLexusStereoSound(){
   try{
     lexusAudioContext ||= new (window.AudioContext||window.webkitAudioContext)();
     if(lexusAudioContext.state==='suspended')lexusAudioContext.resume();
-    const ctx=lexusAudioContext,gain=ctx.createGain(),filter=ctx.createBiquadFilter();
-    gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.075,ctx.currentTime+.12);gain.gain.setValueAtTime(.075,ctx.currentTime+LEXUS_CRATE_DURATION/1000-.25);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+LEXUS_CRATE_DURATION/1000);
-    filter.type='lowpass';filter.frequency.value=260;
-    const oscillators=[];for(const [frequency,type] of [[55,'sawtooth'],[82.41,'triangle'],[110,'square']]){const osc=ctx.createOscillator();osc.type=type;osc.frequency.value=frequency;osc.connect(filter);oscillators.push(osc);osc.start();}
-    filter.connect(gain);gain.connect(ctx.destination);
-    return {gain,filter,oscillators};
+    const ctx=lexusAudioContext,master=ctx.createGain(),filter=ctx.createBiquadFilter(),timerTick=ctx.createBufferSource();
+    master.gain.setValueAtTime(.0001,ctx.currentTime);
+    master.gain.exponentialRampToValueAtTime(.13,ctx.currentTime+.12);
+    master.gain.setValueAtTime(.13,ctx.currentTime+LEXUS_CRATE_DURATION/1000-.25);
+    master.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+LEXUS_CRATE_DURATION/1000);
+    filter.type='lowpass';filter.frequency.value=1700;filter.connect(master);master.connect(ctx.destination);
+
+    const bass=[],leads=[];
+    const bassNotes=[55,55,65.41,55,73.42,55,82.41,65.41];
+    bassNotes.forEach((frequency,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i%2?'square':'sawtooth';osc.frequency.value=frequency;gain.gain.value=.0001;osc.connect(gain);gain.connect(filter);osc.start();bass.push({osc,gain});});
+    [110,146.83,164.81,220].forEach(frequency=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.value=frequency;gain.gain.value=.0001;osc.connect(gain);gain.connect(filter);osc.start();leads.push({osc,gain});});
+
+    let step=0;
+    const tick=()=>{if(!lexusAudioContext)return;const now=ctx.currentTime;
+      const bassNode=bass[step%bass.length];bassNode.osc.frequency.setTargetAtTime(bassNotes[step%bassNotes.length]*(step%8===6?1.5:1),now,.012);
+      bassNode.gain.gain.cancelScheduledValues(now);bassNode.gain.gain.setValueAtTime(.13,now);bassNode.gain.gain.exponentialRampToValueAtTime(.0001,now+.08);
+      const lead=leads[(step*3)%leads.length];lead.gain.gain.cancelScheduledValues(now);lead.gain.gain.setValueAtTime(.045,now);lead.gain.gain.exponentialRampToValueAtTime(.0001,now+.045);
+      step++;
+    };
+    tick();const timer=setInterval(tick,125);
+    setElevatorMusicIntensity(true);
+    return {master,filter,bass,leads,timer,ctx};
   }catch{return null;}
 }
 function stopLexusStereoSound(sound){
-  if(!sound)return;for(const osc of sound.oscillators){try{osc.stop();}catch{}}try{sound.filter.disconnect();sound.gain.disconnect();}catch{}
+  if(!sound)return;clearInterval(sound.timer);
+  for(const node of [...(sound.bass||[]),...(sound.leads||[])]){try{node.osc.stop();}catch{}}
+  try{sound.filter.disconnect();sound.master.disconnect();}catch{}
+  if(!lexusCrates.some(crate=>crate.sound && crate.sound!==sound)){setElevatorMusicIntensity(false);}
 }
 function deployLexusCrate(){
   if(!running||form!=='lexus')return;
@@ -1394,7 +1419,7 @@ function updateEffects(dt){
     const c=lexusCrates[i];
     if(nowMs>=c.nextDamage){c.nextDamage=nowMs+650;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];const dx=e.position.x-c.x,dz=e.position.z-c.z;if(dx*dx+dz*dz<=LEXUS_CRATE_RADIUS*LEXUS_CRATE_RADIUS){if(hurtEnemy(e,1)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}}}updateHUD();}
     const pulse=1+Math.sin(nowMs*.008)*.06;c.ring.scale.setScalar(pulse);
-    if(nowMs>=c.expires){stopLexusStereoSound(c.sound);scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});lexusCrates.splice(i,1);}
+    if(nowMs>=c.expires){stopLexusStereoSound(c.sound);scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});lexusCrates.splice(i,1);if(!lexusCrates.length)setElevatorMusicIntensity(false);}
   }
 }
 

@@ -668,16 +668,29 @@ function spawnWave(){const t=document.getElementById('waveText');t.textContent='
 
 // ---------- Combat state & effects ----------
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[];
-let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0;
+let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0;
 const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLAST_RADIUS=3,POOP_DAMAGE=3,CHANGE_COOLDOWN=12000,JUMP_MAX=7,JUMP_COOLDOWN=10000;
 let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefreshAt=0,jumpState={active:false,t:0,duration:.62,start:null,end:null};
 let dashReadyAt=0,shake=0,fxLightTime=0,fxLightMax=.4,fxLightPeak=0,reloadToken=0;
 let walkPhase=0,movingAmt=0,selectedMode='singleplayer',selectedChar='jaguar';
-const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[];
+const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[],piscioPuddles=[];
 const HUMAN_ACTION_COOLDOWN=15000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=5000,LEXUS_CRATE_DURATION=8000,LEXUS_CRATE_RADIUS=2.8;
 const glassPurpleMat=new THREE.MeshPhysicalMaterial({color:0xb98cff,transparent:true,opacity:.72,roughness:.12,metalness:.05,transmission:.25});
 const liquidPurpleMat=new THREE.MeshStandardMaterial({color:0x6f32ba,emissive:0x35106b,emissiveIntensity:.8,roughness:.25,metalness:.15});
 const allyMat=new THREE.MeshStandardMaterial({color:0x9f74ff,roughness:.55,metalness:.18});
+
+function createPiscioPuddle(position){
+  const radius=1.35+weaponLevel*.12;
+  const group=new THREE.Group();
+  group.position.set(position.x,.025,position.z);
+  const stain=new THREE.Mesh(new THREE.CircleGeometry(radius,24),new THREE.MeshBasicMaterial({color:0x8f43d8,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide}));
+  stain.rotation.x=-Math.PI/2;stain.renderOrder=1;group.add(stain);
+  const rim=new THREE.Mesh(new THREE.RingGeometry(radius*.82,radius,32),new THREE.MeshBasicMaterial({color:0xc69cff,transparent:true,opacity:.55,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+  rim.rotation.x=-Math.PI/2;rim.position.y=.008;rim.renderOrder=2;group.add(rim);
+  scene.add(group);
+  piscioPuddles.push({group,stain,rim,x:position.x,z:position.z,radius,expires:performance.now()+6000,nextDamage:performance.now()+500});
+  if(piscioPuddles.length>10){const old=piscioPuddles.shift();scene.remove(old.group);old.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+}
 
 const UP=new THREE.Vector3(0,1,0);
 const bulletGeo=new THREE.CylinderGeometry(.02,.02,1.15,5);
@@ -747,7 +760,9 @@ function shoot(){
     const start=player.position.clone().add(new THREE.Vector3(.28,1.42,0)).addScaledVector(forward,1.35);
     const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));
     fireball.position.copy(start);scene.add(fireball);
-    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now,radius:.22});
+    const fireballRadius=.22+weaponLevel*.10;
+    fireball.scale.setScalar(1+weaponLevel*.32);
+    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now,radius:fireballRadius});
     const fm=new THREE.SpriteMaterial({map:flashTex,color:0xff681f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
     const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(.9);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.06,maxLife:.06,maxScale:.9});
     return;
@@ -804,7 +819,13 @@ function hurtEnemy(e,dmg){
 }
 function onEnemyKilled(){
   kills++;hp=Math.min(100,hp+2);score+=100*wave;
-  if(kills===10){weapon=2;const t=document.getElementById('waveText');t.textContent='ARMA TRIADE ATTIVA';setTimeout(()=>{if(running&&t.textContent==='ARMA TRIADE ATTIVA')t.textContent='';},1600);}
+  const level=Math.floor(kills/10);
+  if(level>weaponLevel){
+    weaponLevel=level;weapon=2;
+    const t=document.getElementById('waveText');
+    t.textContent='POTENZIAMENTO DA RIMASTI · LIVELLO '+weaponLevel;
+    setTimeout(()=>{if(running&&t.textContent.startsWith('POTENZIAMENTO DA RIMASTI'))t.textContent='';},2200);
+  }
   updateHUD();
 }
 function updateHUD(){
@@ -815,7 +836,7 @@ function updateHUD(){
   document.getElementById('ammo').innerHTML=ammo+' <span>/ '+reserve+'</span>';
   document.getElementById('w1').classList.toggle('active',weapon===0);
   document.getElementById('w2').classList.toggle('active',weapon===1);
-  const w3=document.getElementById('w3');w3.style.display=kills>=10?'block':'none';w3.classList.toggle('active',weapon===2);
+  const w3=document.getElementById('w3');w3.style.display=weaponLevel>=1?'block':'none';w3.textContent='03 TRIADE · LV '+weaponLevel;w3.classList.toggle('active',weapon===2);
 }
 function updateActionHUD(){
   const btn=document.getElementById('mobileBomb'),label=document.getElementById('actionLabel'),timer=document.getElementById('bombTimer');if(!btn||!label||!timer)return;
@@ -977,6 +998,8 @@ function deployLexusCrate(){
 function useAction(){if(!running)return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else detonateBomb();}
 function clearEffects(){
   for(const crate of lexusCrates)stopLexusStereoSound(crate.sound);
+  for(const puddle of piscioPuddles){scene.remove(puddle.group);puddle.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+  piscioPuddles.length=0;
   clearExplosions();clearPoops();
   for(const s of smokes){scene.remove(s.sprite);s.sprite.material.dispose();}smokes=[];
   for(const f of fires){scene.remove(f.sprite);f.sprite.material.dispose();}fires=[];
@@ -1054,7 +1077,7 @@ window.addEventListener('keydown',e=>{
   if(selectedMode==='offline'&&e.code==='KeyM'){if(player2Form==='kangaroo')dropPoop(player2.position.x,player2.position.z);else if(player2Form==='human')deployHumanFlagP2();else if(player2Form==='lexus')deployLexusCrateP2();else detonateBombP2();}
   if(selectedMode==='offline'&&e.code==='KeyJ')player2Reload();
   if(e.code==='Digit1'||e.code==='Digit2'){
-    if(kills>=10){weapon=2;updateHUD();}else{weapon=e.code==='Digit1'?0:1;ammo=weapon?12:30;reserve=weapon?60:180;reloading=false;updateHUD();}
+    if(e.code==='Digit3'&&weaponLevel>=1){weapon=2;updateHUD();}else if(e.code==='Digit1'||e.code==='Digit2'){weapon=e.code==='Digit1'?0:1;ammo=weapon?12:30;reserve=weapon?60:180;reloading=false;updateHUD();}
   }
 });
 window.addEventListener('keyup',e=>keys[e.code]=false);
@@ -1102,7 +1125,9 @@ function shootPlayer2(){
     player2LastShot=now;
     const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));
     fireball.position.copy(start);scene.add(fireball);
-    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now,owner:'p2',radius:.22});
+    const fireballRadius=.22+weaponLevel*.10;
+    fireball.scale.setScalar(1+weaponLevel*.32);
+    lexusFireballs.push({mesh:fireball,dir:forward.clone(),life:2.1,speed:17,damage:3,nextTick:now,owner:'p2',radius:fireballRadius});
     return;
   }
   if(player2Form==='human'){
@@ -1143,7 +1168,7 @@ document.querySelectorAll('.charChoice').forEach(btn=>btn.addEventListener('clic
 function startSelectedGame(){
   gameToken++;
   const p=document.getElementById('panel');p.style.display='none';
-  running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;
+  running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;weaponLevel=0;
   form=selectedChar==='human'?'human':selectedChar==='lexus'?'lexus':selectedChar==='kangaroo'?'kangaroo':'jaguar';
   jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';
   jumpCharges=JUMP_MAX;jumpRefreshAt=0;jumpState.active=false;avatar.position.y=0;jaguarLegs.forEach(l=>l.rotation.x=0);rooLegs.forEach(l=>l.rotation.x=0);movingAmt=0;walkPhase=0;
@@ -1226,6 +1251,20 @@ function updateEffects(dt){
     let hit=false;
     for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];const enemyPos=e.position.clone();enemyPos.y+=.9;const hitRadius=b.radius+.38;if(enemyPos.distanceToSquared(b.mesh.position)<hitRadius*hitRadius){if(hurtEnemy(e,b.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}hit=true;break;}}
     if(hit||b.life<=0){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh.material.dispose();lexusFireballs.splice(i,1);}
+  }
+  for(let i=piscioPuddles.length-1;i>=0;i--){
+    const puddle=piscioPuddles[i];
+    if(nowMs>=puddle.nextDamage){
+      puddle.nextDamage=nowMs+650;
+      for(let j=enemies.length-1;j>=0;j--){
+        const e=enemies[j],dx=e.position.x-puddle.x,dz=e.position.z-puddle.z;
+        if(dx*dx+dz*dz<=puddle.radius*puddle.radius){
+          if(hurtEnemy(e,1)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}
+        }
+      }
+    }
+    const pulse=1+Math.sin(nowMs*.007)*.05;puddle.rim.scale.setScalar(pulse);puddle.stain.material.opacity=.58+Math.sin(nowMs*.006)*.14;
+    if(nowMs>=puddle.expires){scene.remove(puddle.group);puddle.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});piscioPuddles.splice(i,1);}
   }
   for(let i=lexusCrates.length-1;i>=0;i--){
     const c=lexusCrates[i];
@@ -1325,6 +1364,7 @@ function animate(now=performance.now()){
         const e=enemies[j],d=cup.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,.9,0)));
         if(d<.7){if(hurtEnemy(e,cup.damage)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}hit=true;break;}
       }
+      if(hit){createPiscioPuddle(cup.mesh.position.clone());}
       if(hit||cup.life<=0||Math.abs(cup.mesh.position.x)>12||Math.abs(cup.mesh.position.z)>12){scene.remove(cup.mesh);glassProjectiles.splice(i,1);}
     }
     const nowExpire=nowMs;

@@ -787,17 +787,15 @@ function shoot(){
   }
   const now=performance.now();
   if(form==='kangaroo'&&weaponLevel>=3){
+    if(now-lastShot<45)return;
+    lastShot=now;
     const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
     const start=player.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.45);
-    const end=start.clone().addScaledVector(forward,20);
-    const geometry=new THREE.BufferGeometry().setFromPoints([start,end]);
-    const laser=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xff174f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending}));
-    scene.add(laser);p1Lasers.push({line:laser,expires:now+80});
-    for(let i=enemies.length-1;i>=0;i--){
-      const e=enemies[i],to=e.position.clone().sub(start),along=to.dot(forward);
-      if(along>0&&along<20&&to.distanceTo(forward.clone().multiplyScalar(along).add(start))<.55){scene.remove(e);enemies.splice(i,1);onEnemyKilled();}
-    }
-    lastShot=now;
+    const laser=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xff174f,toneMapped:false}));
+    laser.position.copy(start);laser.scale.set(.9,0.9,3.2);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
+    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:1.6,damage:4,owner:'p1',laser:true}});
+    const fm=new THREE.SpriteMaterial({map:flashTex,color:0xff174f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
+    const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(.7);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.04,maxLife:.04,maxScale:.7});
     return;
   }
   if(form==='jaguar'){
@@ -827,8 +825,9 @@ function shoot(){
   const casing=new THREE.Mesh(casingGeo,brassMat);casing.position.copy(start).addScaledVector(forward,-.35).addScaledVector(right,.2);casing.rotation.set(rnd()*3,rnd()*3,rnd()*3);scene.add(casing);
   casings.push({mesh:casing,vel:right.clone().multiplyScalar(.9+rnd()*.8).addScaledVector(forward,-.35).add(new THREE.Vector3(0,1.3+rnd()*.6,0)),spin:new THREE.Vector3((rnd()-.5)*16,(rnd()-.5)*16,(rnd()-.5)*16),life:1.1});
   if(casings.length>50){const old=casings.shift();scene.remove(old.mesh);}
+  const kangarooLv1=form==='kangaroo'&&weaponLevel===1;
   const kangarooExtra=form==='kangaroo'&&weaponLevel>=2;
-  const offsets=kangarooExtra?[-Math.PI/4,-Math.PI/8,0,Math.PI/8,Math.PI/4]:weapon===2?[-Math.PI/4,0,Math.PI/4]:[0];
+  const offsets=kangarooLv1?[-Math.PI/4,0,Math.PI/4]:kangarooExtra?[-Math.PI/4,-Math.PI/8,0,Math.PI/8,Math.PI/4]:weapon===2?[-Math.PI/4,0,Math.PI/4]:[0];
   for(const offset of offsets){
     const a=base+offset,dir=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)).normalize();
     const b=new THREE.Mesh(bulletGeo,weapon===2?triadBulletMat:bulletMat);
@@ -1199,15 +1198,11 @@ function shootPlayer2(){
     return;
   }
   if(player2Form==='kangaroo'&&weaponLevel>=3){
-    const end=player2.position.clone().addScaledVector(forward,20);
-    const geometry=new THREE.BufferGeometry().setFromPoints([start,end]);
-    const laser=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xff174f,transparent:true,opacity:.95,blending:THREE.AdditiveBlending}));
-    scene.add(laser);player2Lasers.push({line:laser,expires:now+80});
-    for(let i=enemies.length-1;i>=0;i--){
-      const e=enemies[i],to=e.position.clone().sub(start),along=to.dot(forward);
-      if(along>0&&along<20&&to.distanceTo(forward.clone().multiplyScalar(along).add(start))<.55){scene.remove(e);enemies.splice(i,1);onEnemyKilled();}
-    }
+    if(now-player2LastShot<45)return;
     player2LastShot=now;
+    const laser=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xff174f,toneMapped:false}));
+    laser.position.copy(start);laser.scale.set(.9,.9,3.2);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
+    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:1.6,damage:4,owner:'p2',laser:true}});
     return;
   }
   if(player2Form==='jaguar'){
@@ -1222,7 +1217,7 @@ function shootPlayer2(){
   if(player2Reloading)return;
   if(player2Ammo<=0){player2Reload();return;}
   player2LastShot=now;player2Ammo--;
-  const offsets=player2Form==='kangaroo'&&weaponLevel>=2?[-Math.PI/4,-Math.PI/8,0,Math.PI/8,Math.PI/4]:[0];
+  const offsets=player2Form==='kangaroo'&&weaponLevel===1?[-Math.PI/4,0,Math.PI/4]:player2Form==='kangaroo'&&weaponLevel>=2?[-Math.PI/4,-Math.PI/8,0,Math.PI/8,Math.PI/4]:[0];
   for(const offset of offsets){
     const a=base+offset,dir=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)).normalize();
     const bullet=new THREE.Mesh(bulletGeo,weaponLevel>=2?triadBulletMat:bulletMat);

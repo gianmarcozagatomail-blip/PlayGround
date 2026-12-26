@@ -1289,7 +1289,9 @@ function returnToMenu(){
   document.getElementById('panelPlayAgain')?.remove();
   document.getElementById('panelExitMenu')?.remove();
   p.querySelector('.endGameActions')?.remove();
-  p.querySelector('#mainPanelAction')?.remove();
+  p.querySelectorAll('button').forEach(button=>{
+    if(/^(AVVIA|START)$/i.test(button.textContent.trim()))button.remove();
+  });
   document.getElementById('modeSelect').style.display='block';
   document.getElementById('avatarSelect').style.display='none';
   document.getElementById('charPreview').style.display='none';
@@ -1683,7 +1685,7 @@ function updateEffects(dt){
         const oldLevel=rabbit.level;
         rabbit.level=Math.min(3,1+Math.floor(rabbit.kills/3));
         rabbit.damage=2+rabbit.level;
-        const scale=1+rabbit.level*.12;rabbit.mesh.scale.setScalar(scale);
+        const scale=1+(.018*Math.pow(rabbit.kills,1.12));rabbit.mesh.scale.setScalar(scale);
         if(rabbit.level>oldLevel&&rabbit.level===3){
           const cx=rabbit.mesh.position.x,cz=rabbit.mesh.position.z;
           spawnExplosionVisual(cx,cz,LEXUS_CRATE_RADIUS,'bomb');

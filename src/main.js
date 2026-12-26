@@ -730,7 +730,46 @@ function spawnEnemy(){
   e.lookAt(player.position.x,0,player.position.z);
   scene.add(e);enemies.push(e);
 }
-function spawnWave(){const t=document.getElementById('waveText');t.textContent='ONDATA '+wave+' IN ARRIVO';setTimeout(()=>{if(running&&t.textContent==='ONDATA '+wave+' IN ARRIVO')t.textContent='';},1600);for(let i=0;i<8+wave*3;i++)spawnEnemy();}
+function spawnCrocodile(){
+  const e=new THREE.Group();
+  const skin=new THREE.MeshStandardMaterial({color:0x55743e,roughness:.78,metalness:.03});
+  const belly=new THREE.MeshStandardMaterial({color:0x91a56a,roughness:.82,metalness:.01});
+  const dark=new THREE.MeshStandardMaterial({color:0x26331f,roughness:.88,metalness:.02});
+  const eye=new THREE.MeshStandardMaterial({color:0xe9b82f,roughness:.35,emissive:0x4a3208,emissiveIntensity:.35});
+  const tooth=new THREE.MeshStandardMaterial({color:0xf0ead2,roughness:.65,metalness:.01});
+  const flashMats=[skin,belly,dark];
+  const model=new THREE.Group();e.add(model);
+
+  const body=addMesh(model,new THREE.SphereGeometry(.46,16,10),skin,0,.48,-.12,false,true,false,false);body.scale.set(.82,.48,1.65);
+  const chest=addMesh(model,new THREE.SphereGeometry(.42,14,9),belly,0,.42,.28,false,true,false,false);chest.scale.set(.78,.36,1.05);
+
+  const head=addMesh(model,new THREE.BoxGeometry(.82,.32,.72),dark,0,.66,.78,false,true,false,false);head.rotation.x=.03;
+  const snout=addMesh(model,new THREE.BoxGeometry(.62,.20,1.02),skin,0,.60,1.32,false,true,false,false);
+  const jaw=addMesh(model,new THREE.BoxGeometry(.64,.10,.94),belly,0,.45,1.28,false,true,false,false);
+  for(const s of [-1,1]){
+    addMesh(model,new THREE.SphereGeometry(.065,8,6),eye,s*.29,.86,.88,false,true,false,false);
+    addMesh(model,new THREE.BoxGeometry(.12,.05,.10),dark,s*.31,.86,.89,false,true,false,false);
+    const legFront=addMesh(model,new THREE.CapsuleGeometry(.09,.24,5,8),skin,s*.42,.25,.48,-.15,0,s*.15,false,true,false,false);
+    legFront.scale.set(.9,.95,.9);
+    const legBack=addMesh(model,new THREE.CapsuleGeometry(.11,.28,5,8),skin,s*.47,.20,-.58,.12,0,s*.18,false,true,false,false);
+    legBack.scale.set(1.05,1.05,.9);
+    for(let row=-1;row<=1;row++)addMesh(model,new THREE.ConeGeometry(.025,.10,5),tooth,s*.29,.55,row*.27+.98,Math.PI,0,0,false,false,false,false);
+  }
+  for(let i=0;i<7;i++){
+    const z=-.72+i*.22;
+    addMesh(model,new THREE.ConeGeometry(.08,.18,5),dark,0,.82+Math.sin(i*.7)*.015,z,false,false,false,false);
+  }
+  const tail=addMesh(model,new THREE.ConeGeometry(.27,.92,7),skin,0,.44,-1.05,-Math.PI/2,0,0,false,true,false,false);
+  tail.scale.set(.82,.72,1);
+
+  const a=Math.random()*Math.PI*2,r=14.5+Math.random()*4.5;
+  e.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+  const baseSpeed=1.65+wave*.12+Math.random()*.32;
+  e.userData={hp:2+Math.floor(wave/3),speed:baseSpeed,hit:0,flashUntil:0,flashMats,phase:Math.random()*6.28,walk:0,lane:(Math.random()-.5)*1.1,limbs:{legL:null,legR:null,armL:null,armR:null},crocodile:true,model};
+  e.lookAt(player.position.x,0,player.position.z);
+  scene.add(e);enemies.push(e);
+}
+function spawnWave(){const t=document.getElementById('waveText');t.textContent='ONDATA '+wave+' IN ARRIVO';setTimeout(()=>{if(running&&t.textContent==='ONDATA '+wave+' IN ARRIVO')t.textContent='';},1600);const enemyCount=8+wave*3;for(let i=0;i<enemyCount;i++){const crocodileChance=.16+wave*.07;Math.random()<crocodileChance?spawnCrocodile():spawnEnemy();}}
 
 // ---------- Combat state & effects ----------
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[];
@@ -2024,10 +2063,15 @@ function animate(now=performance.now()){
         shake=Math.max(shake,.13);updateHUD();
         if(hp<=0){endGame(false);break;}
       }
-      const limbs=e.userData.limbs;e.userData.walk+=((chase?1:0)-e.userData.walk)*Math.min(1,dt*8);
-      const sw=Math.sin((e.userData.phase+=dt*speedNow*3.8))*e.userData.walk;
-      limbs.legL.rotation.x=sw*.5;limbs.legR.rotation.x=-sw*.5;
-      limbs.armL.rotation.x=-.55-sw*.25;limbs.armR.rotation.x=-.55+sw*.25;
+      e.userData.walk+=((chase?1:0)-e.userData.walk)*Math.min(1,dt*8);
+      const sw=Math.sin((e.userData.phase+=dt*speedNow*4.6))*e.userData.walk;
+      if(e.userData.crocodile){
+        e.userData.model.position.y=Math.abs(sw)*.045;
+        e.userData.model.rotation.z=sw*.018;
+      }else{
+        const limbs=e.userData.limbs;limbs.legL.rotation.x=sw*.5;limbs.legR.rotation.x=-sw*.5;
+        limbs.armL.rotation.x=-.55-sw*.25;limbs.armR.rotation.x=-.55+sw*.25;
+      }
       if(e.userData.flashUntil){
         const rem=e.userData.flashUntil-nowMs;
         if(rem>0){const k=Math.min(1,rem/115);for(const m of e.userData.flashMats)m.emissiveIntensity=1.35*k;}

@@ -316,17 +316,16 @@ for(const [x,z] of [[-4.6,3.4],[5.2,-5.8],[8.2,7.8]]){
   for(let i=-2;i<=2;i++)addMesh(scene,new THREE.BoxGeometry(.7,.012,.035),blackMetalMat,x,.045,z+i*.13,0,0,0,false,true);
 }
 
-function wallSegment(x,z,w,d,h=1.25){
-  const m=addMesh(scene,texturedBox(w,h,d,4,2),concreteMat,x,h/2,z);
-  addMesh(scene,texturedBox(w+.12,.14,d+.12,4,2),concreteDarkMat,x,h+.07,z);
-  return m;
+function arenaLimitLine(){
+  const pts=[];
+  const lineMat=new THREE.LineBasicMaterial({color:0xd4c7e8,transparent:true,opacity:.72});
+  for(const z of [-12.5,12.5])pts.push(new THREE.Vector3(-12.5,.075,z),new THREE.Vector3(12.5,.075,z));
+  for(const x of [-12.5,12.5])pts.push(new THREE.Vector3(x,.075,-12.5),new THREE.Vector3(x,.075,12.5));
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),lineMat));
 }
+arenaLimitLine();
 for(const sx of [-1,1]){
-  wallSegment(sx*7.25,-12.5,11.3,.9);wallSegment(sx*7.25,12.5,11.3,.9);
-  wallSegment(-12.5,sx*7.25,.9,11.3);wallSegment(12.5,sx*7.25,.9,11.3);
   for(const sz of [-1,1]){
-    addMesh(scene,texturedBox(1.35,2.5,1.35,4,2),concreteMat,sx*12.55,1.25,sz*12.55);
-    addMesh(scene,texturedBox(1.47,.16,1.47,4,2),concreteDarkMat,sx*12.55,2.58,sz*12.55);
   }
   for(const a of [-1.95,1.95]){
     addMesh(scene,texturedBox(1.05,2.05,1.05,4,2),concreteMat,a,1.025,sx*12.5);
@@ -336,8 +335,8 @@ for(const sx of [-1,1]){
   }
 }
 const solidColliders=[];
-// scattered low cover blocks
-for(const [x,z,w,d,rot] of [[2.9,1.4,2.3,.55,.24],[-3.4,-2.1,2.1,.55,-.38],[.4,-4.5,1.9,.55,.06]]){
+// scattered low cover blocks — reduced for more open movement
+for(const [x,z,w,d,rot] of [[2.9,1.4,1.8,.45,.24],[-3.4,-2.1,1.7,.45,-.38]]){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
   addMesh(g,texturedBox(w,.8,d,4,2),concreteMat,0,.4,0);
   addMesh(g,texturedBox(w+.1,.1,d+.18,4,2),concreteDarkMat,0,.85,0);
@@ -362,7 +361,7 @@ function moveBlocked(entity,delta,radius=.52){
   entity.position.z=THREE.MathUtils.clamp(entity.position.z+delta.z,-11.55,11.55);
   if(pointBlocked(entity.position.x,entity.position.z,radius)){entity.position.z=oldZ;}
 }
-const crateSpecs=[[-7.4,-6.6,1.55,.08,true],[-5.55,-7.0,1.3,-.15,false],[-7.1,-4.9,1.15,.32,false],[6.6,-6.4,1.55,-.1,true],[8.05,-4.7,1.2,.18,false],[-8.4,4.2,1.55,.06,true],[-6.6,5.5,1.3,-.2,false],[-8.3,6.1,1.05,.4,false],[4.5,6.2,1.45,-.12,true],[6.2,6.65,1.15,.22,false],[8.7,1.4,1.3,.1,false],[-1.85,-8.85,1.45,-.08,true],[1.35,-8.55,1.15,.28,false],[-2.6,5.7,1.05,.4,false]];
+const crateSpecs=[[-7.4,-6.6,1.55,.08,true],[6.6,-6.4,1.55,-.1,true],[-8.4,4.2,1.55,.06,true],[4.5,6.2,1.45,-.12,true],[-2.6,5.7,1.05,.4,false]];
 function buildCrate(spec){
   const [x,z,s,rot,stacked]=spec,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
   const h=1.15;
@@ -392,7 +391,7 @@ function sandbagWall(x,z,rot=0){
   });
   addBoxCollider(x,z,1.75,.42,rot);
 }
-sandbagWall(-4.3,1.6,.08);sandbagWall(4.2,-1.9,-.22);
+sandbagWall(-4.3,1.6,.08);
 
 const drumBody=new THREE.CylinderGeometry(.35,.35,.95,16);
 const drumLid=new THREE.CylinderGeometry(.33,.33,.035,16);
@@ -1020,15 +1019,7 @@ function shoot(){
     vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p1',ownerPos:player,state:'out',life:3.2,speed:vurroBoostActive?20:13,damage:2,hit:false});
     return;
   }
-  if(form==='melzi'&&reversdLevelP1===3){
-    const now=performance.now();if(now-lastShot<175)return;lastShot=now;
-    const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
-    const start=player.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.35);
-    const laser=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xb98cff,emissive:0x6d28d9,emissiveIntensity:2,toneMapped:false}));
-    laser.position.copy(start);laser.scale.set(.7,.7,2.8);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
-    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:1.35,damage:999,owner:'p1',laser:true}});
-    return;
-  }
+  if(form==='melzi'&&reversdLevelP1===3)return;
   if(form==='lexus'){
     const now=performance.now();if(now-lastShot<140)return;
     lastShot=now;
@@ -1780,13 +1771,7 @@ function shootPlayer2(){
     vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p2',ownerPos:player2,state:'out',life:3.2,speed:player2VurroBoostActive?20:13,damage:2,hit:false});
     return;
   }
-  if(player2Form==='melzi'&&reversdLevelP2===3){
-    player2LastShot=now;
-    const laser=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xa855f7,emissive:0x6d28d9,emissiveIntensity:2,toneMapped:false}));
-    laser.position.copy(start);laser.scale.set(.7,.7,2.8);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
-    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:1.35,damage:999,owner:'p2',laser:true}});
-    return;
-  }
+  if(player2Form==='melzi'&&reversdLevelP2===3)return;
   if(player2Form==='lexus'){
     player2LastShot=now;
     const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));

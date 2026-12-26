@@ -1124,7 +1124,10 @@ function hurtEnemy(e,dmg){
   return e.userData.hp<=0;
 }
 function onEnemyKilled(owner='p1'){
-  kills++;hp=Math.min(100,hp+2);score+=100*wave;
+  kills++;
+  const ownerIsReversd=(owner==='p2'?player2Form==='melzi':form==='melzi');
+  hp=Math.min(100,hp+(ownerIsReversd?3:2));
+  score+=100*wave;
   if(owner==='p2'){
     if(player2Form==='melzi'){
       reversdKillsP2++;

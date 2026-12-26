@@ -390,15 +390,17 @@ function buildCrate(spec){
 }
 crateSpecs.forEach(buildCrate);
 
-function spawnMammothImpact(obstacle){
-  const count=10;
-  for(let i=0;i<count;i++){
-    const shard=addMesh(scene,new THREE.DodecahedronGeometry(.09+rnd()*(.06),0),i%2?concreteDarkMat:woodMat,
-      obstacle.x+(rnd()-.5)*.8, .25+rnd()*1.15, obstacle.z+(rnd()-.5)*.8,
-      rnd()*3,rnd()*3,rnd()*3,false,true);
-    shard.userData.impact={vx:(rnd()-.5)*3.8,vy:1.4+rnd()*2.8,vz:(rnd()-.5)*3.8,life:.65+rnd()*(.35)};
-    mammothShards.push(shard);
-  }
+function animateMammothImpact(obstacle,entity){
+  const dx=obstacle.x-entity.position.x,dz=obstacle.z-entity.position.z;
+  const rot=obstacle.rot||obstacle.rotation||0;
+  const localX=dx*Math.cos(rot)-dz*Math.sin(rot);
+  const localZ=dx*Math.sin(rot)+dz*Math.cos(rot);
+  mammothFalls.push({
+    mesh:obstacle.mesh,elapsed:0,duration:.55,
+    axis:Math.abs(localX)>=Math.abs(localZ)?'z':'x',
+    direction:Math.abs(localX)>=Math.abs(localZ)?Math.sign(localX||1):-Math.sign(localZ||1),
+    startRotationX:obstacle.mesh.rotation.x,startRotationZ:obstacle.mesh.rotation.z
+  });
 }
 function destroyObstacleWithMammoth(obstacle,entity,radius=.82){
   if(obstacle.destroyed)return false;
@@ -411,8 +413,7 @@ function destroyObstacleWithMammoth(obstacle,entity,radius=.82){
     obstacle.destroyed=true;
     const colliderIndex=solidColliders.indexOf(obstacle.collider);
     if(colliderIndex>=0)solidColliders.splice(colliderIndex,1);
-    spawnMammothImpact(obstacle);
-    scene.remove(obstacle.mesh);
+    animateMammothImpact(obstacle,entity);
     shake=Math.max(shake,.22);
     return true;
   }
@@ -2180,8 +2181,23 @@ function updateDust(dt){
   dustGeo.attributes.position.needsUpdate=true;
 }
 const mammothShards=[];
+const mammothFalls=[];
 function updateEffects(dt){
   const nowMs=performance.now();
+  for(let i=mammothFalls.length-1;i>=0;i--){
+    const fall=mammothFalls[i];
+    fall.elapsed=Math.min(fall.duration,fall.elapsed+dt);
+    const t=fall.elapsed/fall.duration;
+    const eased=t*t*(3-2*t);
+    const angle=fall.direction*eased*Math.PI*.38;
+    if(fall.axis==='z')fall.mesh.rotation.z=fall.startRotationZ+angle;
+    else fall.mesh.rotation.x=fall.startRotationX+angle;
+    fall.mesh.position.y-=Math.sin(eased*Math.PI*.5)*dt*.42;
+    if(fall.elapsed>=fall.duration){
+      scene.remove(fall.mesh);
+      mammothFalls.splice(i,1);
+    }
+  }
   for(let i=mammothShards.length-1;i>=0;i--){
     const shard=mammothShards[i];
     shard.userData.impact.life-=dt;

@@ -1229,7 +1229,25 @@ function endGame(win){
   p.querySelector('.eyebrow').textContent=win?'MISSIONE COMPIUTA':'UNITÀ PERDUTA';
   p.querySelector('h1').innerHTML=win?'SETTORE<br>SICURO':'MISSIONE<br>FALLITA';
   p.querySelector('p').textContent=win?'Tutti i nemici neutralizzati. Punteggio finale '+score+'.':'I nemici hanno conquistato il settore. Punteggio finale '+score+'.';
-  p.querySelector('button').textContent='GIOCA ANCORA';
+  document.getElementById('modeSelect').style.display='none';
+  document.getElementById('avatarSelect').style.display='none';
+  document.getElementById('charPreview').style.display='none';
+  document.getElementById('controlsSelect').style.display='none';
+  document.getElementById('controlsInfo').style.display='none';
+  p.querySelector('.card > button')?.remove?.();
+  const action=document.createElement('button');
+  action.type='button';
+  action.id='panelPlayAgain';
+  action.textContent='GIOCA ANCORA';
+  action.addEventListener('click',()=>{
+    if(selectedMode==='offline'){
+      p1CharChosen=true;p2CharChosen=true;
+      startSelectedGame();
+    }else{
+      startSelectedGame();
+    }
+  });
+  p.querySelector('.card').appendChild(action);
   document.getElementById('exitMenu').style.display='none';
 }
 
@@ -1251,9 +1269,20 @@ function returnToMenu(){
   p.querySelector('.eyebrow').textContent='MI COLO';
   p.querySelector('h1').innerHTML='il mio prod<br>è ghey';
   p.querySelector('p').textContent='scegli la modalità di gioco';
-  p.querySelector('button').textContent='AVVIA';
+  document.getElementById('panelPlayAgain')?.remove();
+  const oldAction=p.querySelector('#mainPanelAction');
+  if(!oldAction){
+    const action=document.createElement('button');
+    action.type='button';action.id='mainPanelAction';action.textContent='AVVIA';
+    action.addEventListener('click',()=>{if(selectedMode==='singleplayer'||selectedMode==='offline')showAvatarSelection();});
+    p.querySelector('.card').appendChild(action);
+  }else{oldAction.textContent='AVVIA';}
   document.getElementById('modeSelect').style.display='block';
   document.getElementById('avatarSelect').style.display='none';
+  document.getElementById('charPreview').style.display='none';
+  document.getElementById('controlsSelect').style.display='none';
+  document.getElementById('controlsInfo').style.display='none';
+  document.querySelectorAll('.modeChoice').forEach(btn=>btn.classList.toggle('active',btn.dataset.mode===selectedMode));
   document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';
   document.getElementById('exitMenu').style.display='none';
 }
@@ -1524,6 +1553,7 @@ document.getElementById('controlsInfoBack').addEventListener('click',()=>{docume
 function startSelectedGame(){
   gameToken++;
   const p=document.getElementById('panel');p.style.display='none';
+  document.getElementById('panelPlayAgain')?.remove();
   document.getElementById('exitMenu').style.display='block';
   running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;weaponLevel=0;
   const p1Selected=selectedMode==='offline'?selectedP1Char:selectedChar;
@@ -1641,7 +1671,7 @@ function updateEffects(dt){
     const pulse=1+Math.sin(nowMs*.008)*.06;c.ring.scale.setScalar(pulse);
     if(nowMs>=c.expires){
       for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];const dx=e.position.x-c.x,dz=e.position.z-c.z;if(dx*dx+dz*dz<=LEXUS_CRATE_RADIUS*LEXUS_CRATE_RADIUS){if(hurtEnemy(e,6)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}}}
-      spawnExplosion(new THREE.Vector3(c.x,.55,c.z),LEXUS_CRATE_RADIUS,LEXUS_CRATE_RADIUS*.8,false,1,6);
+      spawnExplosionVisual(c.x,c.z,LEXUS_CRATE_RADIUS,'bomb');
       for(let r=lexusRabbits.length-1;r>=0;r--){if(lexusRabbits[r].mesh.position.distanceToSquared(new THREE.Vector3(c.x,0,c.z))<LEXUS_CRATE_RADIUS*LEXUS_CRATE_RADIUS){scene.remove(lexusRabbits[r].mesh);lexusRabbits.splice(r,1);}}
       stopLexusStereoSound(c.sound);scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});lexusCrates.splice(i,1);updateHUD();
     }

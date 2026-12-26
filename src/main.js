@@ -920,7 +920,7 @@ function spawnWave(){const t=document.getElementById('waveText');t.textContent='
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[],vurroScarves=[];
 let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0;
 let player2BombReadyAt=0,player2ChangeReadyAt=0,player2VurroBoostActive=false;
-let reversdKillsP1=0,reversdKillsP2=0,reversdLevelP1=1,reversdLevelP2=1;
+let reversdKillsP1=0,reversdKillsP2=0,reversdLevelP1=0,reversdLevelP2=0;
 let reversdHitNextP1=0,reversdHitNextP2=0;
 const REVERSD_COLLISION_COOLDOWN=650;
 const REVERSD_BIKE_DAMAGE=2;
@@ -1136,12 +1136,12 @@ function onEnemyKilled(owner='p1'){
   if(owner==='p2'){
     if(player2Form==='melzi'){
       reversdKillsP2++;
-      reversdLevelP2=reversdKillsP2>=30?3:reversdKillsP2>=10?2:1;
+      reversdLevelP2=reversdKillsP2>=30?3:reversdKillsP2>=20?2:reversdKillsP2>=10?1:0;
       updateReversdModel('p2');
     }
   }else if(form==='melzi'){
     reversdKillsP1++;
-    reversdLevelP1=reversdKillsP1>=30?3:reversdKillsP1>=10?2:1;
+    reversdLevelP1=reversdKillsP1>=30?3:reversdKillsP1>=20?2:reversdKillsP1>=10?1:0;
     updateReversdModel('p1');
   }
   const level=Math.min(3,Math.floor(kills/10));
@@ -1171,13 +1171,13 @@ function updateHUD(){
     melzi:['Moto / Automobile / UFO','Nulla']
   };
   const data=characterData[form]||['Nulla','Nulla'];
-  const reversdLevel= form==='melzi' ? reversdLevelP1 : weaponLevel;
-  const transformName=reversdLevel===1?'Super':reversdLevel===2?'Iper':reversdLevel===3?'Ghey':'';
+  const transformLevel=form==='melzi'?reversdLevelP1:weaponLevel;
+  const transformName=transformLevel===1?'Super':transformLevel===2?'Iper':transformLevel===3?'Ghey':'Base';
 
   document.getElementById('w1').textContent='01 '+data[0];
   document.getElementById('w2').textContent='02 '+data[1];
   const w3=document.getElementById('w3');
-  w3.style.display=transformName?'block':'none';
+  w3.style.display='block';
   w3.textContent='03 '+transformName;
   document.querySelectorAll('.weapon').forEach(el=>el.classList.remove('active'));
 }
@@ -1210,13 +1210,13 @@ function updateReversdModel(owner='p1'){
   const model=isP1?melzi:avatar2.children[5];
   if(!model)return;
   if(model===melzi){
-    melziRider.visible=active&&level===1;
-    melziBike.visible=active&&level===1;
-    melziTractor.visible=active&&level===2;
+    melziRider.visible=active&&(level===0||level===1||level===2);
+    melziBike.visible=active&&level===0;
+    melziTractor.visible=active&&(level===1||level===2);
     melziUfo.visible=active&&level===3;
   }else{
     const bike=model.getObjectByName('reversd-bike'),tractor=model.getObjectByName('reversd-tractor'),ufo=model.getObjectByName('reversd-ufo'),rider=model.getObjectByName('reversd-rider');
-    if(rider)rider.visible=active&&level===1;if(bike)bike.visible=active&&level===1;if(tractor)tractor.visible=active&&level===2;if(ufo)ufo.visible=active&&level===3;
+    if(rider)rider.visible=active&&(level===0||level===1||level===2);if(bike)bike.visible=active&&level===0;if(tractor)tractor.visible=active&&(level===1||level===2);if(ufo)ufo.visible=active&&level===3;
     model.traverse(o=>{if(o.isMesh){const vehicle=o.parent&&['reversd-bike','reversd-tractor','reversd-ufo','reversd-rider'].includes(o.parent.name);if(vehicle){if(!o.userData.p2Purple){o.material=o.material?.clone?.()||o.material;o.userData.p2Purple=true;}if(o.material?.color)o.material.color.setHex(0x7b35a8);}}});
   }
 }
@@ -1875,7 +1875,7 @@ const previewData={
   human:['REYES','Arma primaria: bicchieri di vetro lanciati, efficaci a breve distanza.\nMossa speciale: bandiera con alleati per 10 secondi, cooldown 8 secondi.'],
   lexus:['LEXUS','Arma primaria: palle di fuoco esplosive con area crescente.\nMossa speciale: scatola che fa uscire un coniglio aggressivo per 5 secondi; aumenta potenza e dimensione coi nemici uccisi, poi esplode.'],
   vurro:['VICKX','Arma primaria: sciarpa dorata estensibile e riutilizzabile dopo il ritorno.\nMossa speciale: boost permanente fino alla fine del round, con aura nera.'],
-  melzi:['REVERSD','Nessuna abilità speciale.\nLivello 1: moto veloce e realistica con danno da collisione.\nLivello 2 a 10 kill: automobile realistica con danno da collisione.\nLivello 3 a 30 kill: UFO con laser letale a distanza.']
+  melzi:['REVERSD','Nessuna abilità speciale.\nBase 0: moto con pilota umano.\nSuper a 10 kill: automobile con pilota umano e danno da collisione.\nIper a 20 kill: automobile potenziata.\nGhey a 30 kill: UFO con laser letale a distanza.']
 };
 
 const previewScene=new THREE.Scene();
@@ -1988,7 +1988,7 @@ function startSelectedGame(){
   document.getElementById('panelPlayAgain')?.remove();
   document.getElementById('exitMenu').style.display='block';
   running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;weaponLevel=0;
-  reversdKillsP1=0;reversdKillsP2=0;reversdLevelP1=1;reversdLevelP2=1;
+  reversdKillsP1=0;reversdKillsP2=0;reversdLevelP1=0;reversdLevelP2=0;
   const p1Selected=selectedMode==='offline'?selectedP1Char:selectedChar;
   const p2Selected=selectedMode==='offline'?selectedP2Char:p1Selected;
   form=p1Selected==='human'?'human':p1Selected==='lexus'?'lexus':p1Selected==='kangaroo'?'kangaroo':p1Selected==='vurro'?'vurro':p1Selected==='melzi'?'melzi':'jaguar';

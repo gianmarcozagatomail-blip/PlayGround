@@ -322,8 +322,27 @@ for(const [x,z,w,d,rot] of [[2.9,1.4,2.3,.55,.24],[-3.4,-2.1,2.1,.55,-.38],[.4,-
   addMesh(g,texturedBox(w,.8,d,4,2),concreteMat,0,.4,0);
   addMesh(g,texturedBox(w+.1,.1,d+.18,4,2),concreteDarkMat,0,.85,0);
   addMesh(g,texturedBox(w+.2,.16,d+.18,4,2),concreteDarkMat,0,.08,0);
+  addBoxCollider(x,z,w*.5,d*.5,rot);
 }
 
+const solidColliders=[];
+function addBoxCollider(x,z,hx,hz,rotation=0){solidColliders.push({x,z,hx,hz,rotation});}
+function pointBlocked(x,z,radius=.52){
+  if(Math.abs(x)>11.55||Math.abs(z)>11.55)return true;
+  for(const c of solidColliders){
+    const cos=Math.cos(-c.rotation),sin=Math.sin(-c.rotation),dx=x-c.x,dz=z-c.z;
+    const lx=c.x+(dx*cos-dz*sin),lz=c.z+(dx*sin+dz*cos);
+    if(Math.abs(lx-c.x)<=c.hx+radius&&Math.abs(lz-c.z)<=c.hz+radius)return true;
+  }
+  return false;
+}
+function moveBlocked(entity,delta,radius=.52){
+  const oldX=entity.position.x,oldZ=entity.position.z;
+  entity.position.x=THREE.MathUtils.clamp(oldX+delta.x,-11.55,11.55);
+  if(pointBlocked(entity.position.x,oldZ,radius)){entity.position.x=oldX;}
+  entity.position.z=THREE.MathUtils.clamp(entity.position.z+delta.z,-11.55,11.55);
+  if(pointBlocked(entity.position.x,entity.position.z,radius)){entity.position.z=oldZ;}
+}
 const crateSpecs=[[-7.4,-6.6,1.55,.08,true],[-5.55,-7.0,1.3,-.15,false],[-7.1,-4.9,1.15,.32,false],[6.6,-6.4,1.55,-.1,true],[8.05,-4.7,1.2,.18,false],[-8.4,4.2,1.55,.06,true],[-6.6,5.5,1.3,-.2,false],[-8.3,6.1,1.05,.4,false],[4.5,6.2,1.45,-.12,true],[6.2,6.65,1.15,.22,false],[8.7,1.4,1.3,.1,false],[-1.85,-8.85,1.45,-.08,true],[1.35,-8.55,1.15,.28,false],[-2.6,5.7,1.05,.4,false]];
 function buildCrate(spec){
   const [x,z,s,rot,stacked]=spec,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
@@ -338,6 +357,7 @@ function buildCrate(spec){
     addMesh(g,texturedBox(ts,th,ts,ts,th),woodMat,.06,h+th/2,-.04,0,.22,0);
     addMesh(g,new THREE.BoxGeometry(ts+.02,.045,ts+.02),blackMetalMat,.06,h+th*.68,-.04,0,.22,0,false,true);
   }
+  addBoxCollider(x,z,s*.58,s*.58,rot);
 }
 crateSpecs.forEach(buildCrate);
 
@@ -351,6 +371,7 @@ function sandbagWall(x,z,rot=0){
       bag.scale.set(1,.8,.94);
     }
   });
+  addBoxCollider(x,z,1.75,.42,rot);
 }
 sandbagWall(-4.3,1.6,.08);sandbagWall(4.2,-1.9,-.22);
 
@@ -384,6 +405,28 @@ function streetLamp(x,z){
   const l=new THREE.PointLight(0xc3a4ef,30,15,2);l.position.set(ex,3.9,ez);if(!softwareGL)scene.add(l);
 }
 streetLamp(-10.9,-10.9);streetLamp(10.9,-10.9);
+
+// Green park on the east side of the wider arena.
+const grassMat=new THREE.MeshStandardMaterial({color:0x557b45,roughness:.95,metalness:0});
+const park=new THREE.Mesh(new THREE.CircleGeometry(6.8,48),grassMat);
+park.rotation.x=-Math.PI/2;park.position.set(9.2,0.018,4.8);park.scale.set(1,.72,1);park.receiveShadow=true;scene.add(park);
+const pathMat=new THREE.MeshStandardMaterial({color:0xa9a18d,roughness:1,metalness:0});
+const parkPath=new THREE.Mesh(new THREE.BoxGeometry(2.0,.025,11),pathMat);
+parkPath.position.set(9.2,.035,4.8);parkPath.receiveShadow=true;scene.add(parkPath);
+for(let i=0;i<34;i++){
+  const angle=rnd()*Math.PI*2,r=1.2+rnd()*5.0;
+  const blade=new THREE.Mesh(new THREE.ConeGeometry(.025,.22+rnd()*.28,5),new THREE.MeshStandardMaterial({color:i%3===0?0x6f9654:0x47723a,roughness:1}));
+  blade.position.set(9.2+Math.cos(angle)*r, .12,4.8+Math.sin(angle)*r*.72);blade.rotation.z=(rnd()-.5)*.18;scene.add(blade);
+}
+function addBench(x,z,rot=0){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+  const woodBench=new THREE.MeshStandardMaterial({color:0x7a4d2c,roughness:.82,metalness:.02});
+  addMesh(g,new THREE.BoxGeometry(2.1,.12,.48),woodBench,0,.55,0);
+  addMesh(g,new THREE.BoxGeometry(2.1,.12,.12),woodBench,0,1.02,-.25);
+  for(const lx of [-.82,.82]){addMesh(g,new THREE.BoxGeometry(.12,.55,.12),ironMat,lx,.28,.12);addMesh(g,new THREE.BoxGeometry(.12,.55,.12),ironMat,lx,.28,-.12);}
+  addBoxCollider(x,z,1.05,.38,rot);
+}
+addBench(6.8,7.8,-.18);addBench(10.8,2.0,Math.PI/2);addBench(7.2,1.1,.28);
 
 const facadeMat=new THREE.MeshStandardMaterial({map:facadeTex.map,emissive:new THREE.Color(0x8164b2),emissiveMap:facadeTex.emissiveMap,emissiveIntensity:1.05,roughness:.92,metalness:.02});
 const acMat=new THREE.MeshStandardMaterial({color:0x4a4657,metalness:.45,roughness:.62});
@@ -1014,7 +1057,10 @@ function kangarooJump(){
   jumpCharges--;if(jumpCharges===0)jumpRefreshAt=now+JUMP_COOLDOWN;updateActionHUD();
   const fwd=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));
   const end=player.position.clone().addScaledVector(fwd,2.6);
-  end.x=THREE.MathUtils.clamp(end.x,-10.7,10.7);end.y=0;end.z=THREE.MathUtils.clamp(end.z,-10.7,10.7);
+  end.x=THREE.MathUtils.clamp(end.x,-11.55,11.55);end.y=0;end.z=THREE.MathUtils.clamp(end.z,-11.55,11.55);
+  if(pointBlocked(end.x,end.z,.52)){
+    end.copy(player.position);
+  }
   jumpState={active:true,t:0,duration:.62,start:player.position.clone(),end};
 }
 const poopMat=new THREE.MeshStandardMaterial({color:0x7f4f27,roughness:.94,metalness:0}),
@@ -1856,8 +1902,7 @@ function animate(now=performance.now()){
     }
     const moving=move.lengthSq()>.0001&&!jumpState.active;
     if(moving){
-      move.normalize().multiplyScalar(7*dt);player.position.add(move);
-      player.position.x=THREE.MathUtils.clamp(player.position.x,-10.7,10.7);player.position.z=THREE.MathUtils.clamp(player.position.z,-10.7,10.7);
+      move.normalize().multiplyScalar(7*dt);moveBlocked(player,move,.52);
     }
     movingAmt+=((moving?1:0)-movingAmt)*Math.min(1,dt*10);
     if(!touchMode&&!pointerLocked){
@@ -1878,8 +1923,7 @@ function animate(now=performance.now()){
       if(keys.ArrowUp)move2.z-=1;if(keys.ArrowDown)move2.z+=1;if(keys.ArrowLeft)move2.x-=1;if(keys.ArrowRight)move2.x+=1;
       if(touchMode){move2.x+=moveState2.x;move2.z+=moveState2.y;if(Math.abs(aimState2.x)+Math.abs(aimState2.y)>.15){player2.rotation.y=Math.atan2(-aimState2.x,-aimState2.y);shootPlayer2();}}
       if(move2.lengthSq()>.0001){
-        move2.normalize().multiplyScalar(7*dt);player2.position.add(move2);
-        player2.position.x=THREE.MathUtils.clamp(player2.position.x,-10.7,10.7);player2.position.z=THREE.MathUtils.clamp(player2.position.z,-10.7,10.7);
+        move2.normalize().multiplyScalar(7*dt);moveBlocked(player2,move2,.52);
         const face=-Math.atan2(move2.z,move2.x)-Math.PI/2;player2.rotation.y=face;
       }
       const targetCam2=player2.position.clone().add(cameraOffset());
@@ -2055,7 +2099,9 @@ function animate(now=performance.now()){
       const to=new THREE.Vector3(tx-ex,0,tz-ez),td=to.length();
       const chase=d>1.15;
       if(chase&&td>.02){
-        to.multiplyScalar(1/td);e.position.addScaledVector(to,speedNow*dt);
+        to.multiplyScalar(1/td);
+        const enemyMove=to.multiplyScalar(speedNow*dt);
+        moveBlocked(e,enemyMove,e.userData?.radius||.55);
         e.lookAt(tx,e.position.y,tz);
       }else if(!chase&&nowMs-e.userData.hit>900){
         e.userData.hit=nowMs;hp-=8+wave;

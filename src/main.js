@@ -881,11 +881,12 @@ function spawnCrocodile(){
 function spawnWave(){const t=document.getElementById('waveText');t.textContent='ONDATA '+wave+' IN ARRIVO';setTimeout(()=>{if(running&&t.textContent==='ONDATA '+wave+' IN ARRIVO')t.textContent='';},1600);const enemyCount=8+wave*3;for(let i=0;i<enemyCount;i++){const crocodileChance=.16+wave*.07;Math.random()<crocodileChance?spawnCrocodile():spawnEnemy();}}
 
 // ---------- Combat state & effects ----------
-let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[];
+let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[],vurroScarves=[];
 let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0;
-let player2BombReadyAt=0;
+let player2BombReadyAt=0,player2ChangeReadyAt=0,player2VurroBoostUntil=0;
+let vurroBoostUntil=0,vurroBoostReadyAt=0,vurroAura=null,player2VurroAura=null;
 let player2Lasers=[],p1Lasers=[];
-const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLAST_RADIUS=3,POOP_DAMAGE=3,CHANGE_COOLDOWN=12000,JUMP_MAX=7,JUMP_COOLDOWN=10000;
+const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLAST_RADIUS=3,POOP_DAMAGE=3,CHANGE_COOLDOWN=5000,JUMP_MAX=7,JUMP_COOLDOWN=10000;
 let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefreshAt=0,jumpState={active:false,t:0,duration:.62,start:null,end:null};
 let dashReadyAt=0,shake=0,fxLightTime=0,fxLightMax=.4,fxLightPeak=0,reloadToken=0;
 let walkPhase=0,movingAmt=0,selectedMode='singleplayer',selectedChar='jaguar';
@@ -971,6 +972,15 @@ function clearExplosions(){for(const ex of explosions){scene.remove(ex.blast,ex.
 
 function shoot(){
   if(!running||reloading)return;
+  if(form==='vurro'){
+    const now=performance.now();const cooldown=now<vurroBoostUntil?110:220;if(now-lastShot<cooldown)return;lastShot=now;
+    const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
+    const start=player.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.15);
+    const scarf=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.72,5,8),vurroScarfGold);
+    scarf.rotation.z=Math.PI/2;scarf.position.copy(start);scene.add(scarf);
+    vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p1',ownerPos:player,state:'out',life:3.2,speed:now<vurroBoostUntil?20:13,damage:2,hit:false});
+    return;
+  }
   if(form==='lexus'){
     const now=performance.now();if(now-lastShot<140)return;
     lastShot=now;
@@ -1111,8 +1121,9 @@ function changeForm(){
   changeReadyAt=now+CHANGE_COOLDOWN;
   if(form==='jaguar'||form==='kangaroo')form=form==='jaguar'?'kangaroo':'jaguar';
   else if(form==='human'||form==='lexus')form=form==='human'?'lexus':'human';
+  else if(form==='vurro'||form==='melzi')form=form==='vurro'?'melzi':'vurro';
   else form='jaguar';
-  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';
+  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';vurro.visible=form==='vurro';melzi.visible=form==='melzi';
   jumpState.active=false;avatar.position.y=0;jumpRefreshAt=0;if(form==='kangaroo')jumpCharges=JUMP_MAX;
   updateActionHUD();updateChangeHUD();
 }
@@ -1440,7 +1451,24 @@ function deployLexusCrate(){
   const position=player.position.clone();
   createLexusRabbit(position);
 }
-function useAction(){if(!running)return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else detonateBomb();}
+function createVurroAura(owner){
+  const aura=new THREE.Mesh(new THREE.SphereGeometry(.82,16,10),new THREE.MeshBasicMaterial({color:0x050505,transparent:true,opacity:.42,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+  aura.position.set(owner.position.x,1.15,owner.position.z);scene.add(aura);return aura;
+}
+function activateVurroBoost(owner,ownerNumber){
+  if(!running)return;const now=performance.now();
+  if(ownerNumber==='p1'){
+    if(now<v urroBoostReadyAt)return;
+    vurroBoostReadyAt=now+8000;vurroBoostUntil=now+6000;
+    if(vurroAura)scene.remove(vurroAura);vurroAura=createVurroAura(owner);
+  }else{
+    if(now<player2VurroBoostReadyAt)return;
+    player2VurroBoostReadyAt=now+8000;player2VurroBoostUntil=now+6000;
+    if(player2VurroAura)scene.remove(player2VurroAura);player2VurroAura=createVurroAura(owner);
+  }
+}
+let player2VurroBoostReadyAt=0;
+function useAction(){if(!running)return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else if(form==='vurro')activateVurroBoost(player,'p1');else detonateBomb();}
 function clearEffects(){
   for(const crate of lexusCrates)stopLexusStereoSound(crate.sound);
   for(const puddle of piscioPuddles){scene.remove(puddle.group);puddle.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
@@ -1617,9 +1645,11 @@ function changePlayer2Form(){
   if(!running)return;
   if(player2Form==='jaguar'||player2Form==='kangaroo')player2Form=player2Form==='jaguar'?'kangaroo':'jaguar';
   else if(player2Form==='human'||player2Form==='lexus')player2Form=player2Form==='human'?'lexus':'human';
+  else if(player2Form==='vurro'||player2Form==='melzi')player2Form=player2Form==='vurro'?'melzi':'vurro';
   else player2Form='jaguar';
   const kids=[...avatar2.children];
-  kids.forEach((g,i)=>g.visible=i===0?player2Form==='jaguar':i===1?player2Form==='kangaroo':i===2?player2Form==='human':i===3?player2Form==='lexus':false);
+  kids.forEach((g,i)=>g.visible=i===0?player2Form==='jaguar':i===1?player2Form==='kangaroo':i===2?player2Form==='human':i===3?player2Form==='lexus':i===4?player2Form==='vurro':i===5?player2Form==='melzi':false);
+  player2ChangeReadyAt=performance.now()+CHANGE_COOLDOWN;
 }
 function deployHumanFlagP2(){
   const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+HUMAN_ACTION_COOLDOWN;
@@ -1651,6 +1681,14 @@ function shootPlayer2(){
   const base=player2.rotation.y;
   const forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
   const start=player2.position.clone().add(new THREE.Vector3(.28,1.42,0)).addScaledVector(forward,1.35);
+  if(player2Form==='vurro'){
+    const cooldown=now<player2VurroBoostUntil?110:220;if(now-player2LastShot<cooldown)return;player2LastShot=now;
+    const start=player2.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.15);
+    const scarf=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.72,5,8),vurroScarfGold);
+    scarf.rotation.z=Math.PI/2;scarf.position.copy(start);scene.add(scarf);
+    vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p2',ownerPos:player2,state:'out',life:3.2,speed:now<player2VurroBoostUntil?20:13,damage:2,hit:false});
+    return;
+  }
   if(player2Form==='lexus'){
     player2LastShot=now;
     const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));
@@ -1970,7 +2008,8 @@ function animate(now=performance.now()){
     }
     const moving=move.lengthSq()>.0001&&!jumpState.active;
     if(moving){
-      move.normalize().multiplyScalar(7*dt);moveBlocked(player,move,.52);
+      const boost=form==='vurro'&&performance.now()<vurroBoostUntil?1.55:1;
+      move.normalize().multiplyScalar(7*boost*dt);moveBlocked(player,move,.52);
     }
     movingAmt+=((moving?1:0)-movingAmt)*Math.min(1,dt*10);
     if(!touchMode&&!pointerLocked){
@@ -1991,7 +2030,8 @@ function animate(now=performance.now()){
       if(keys.ArrowUp)move2.z-=1;if(keys.ArrowDown)move2.z+=1;if(keys.ArrowLeft)move2.x-=1;if(keys.ArrowRight)move2.x+=1;
       if(touchMode){move2.x+=moveState2.x;move2.z+=moveState2.y;if(Math.abs(aimState2.x)+Math.abs(aimState2.y)>.15){player2.rotation.y=Math.atan2(-aimState2.x,-aimState2.y);shootPlayer2();}}
       if(move2.lengthSq()>.0001){
-        move2.normalize().multiplyScalar(7*dt);moveBlocked(player2,move2,.52);
+        const boost=player2Form==='vurro'&&performance.now()<player2VurroBoostUntil?1.55:1;
+        move2.normalize().multiplyScalar(7*boost*dt);moveBlocked(player2,move2,.52);
         const face=-Math.atan2(move2.z,move2.x)-Math.PI/2;player2.rotation.y=face;
       }
       const targetCam2=player2.position.clone().add(cameraOffset());

@@ -749,24 +749,57 @@ const melziSweaterMat=new THREE.MeshStandardMaterial({color:0x777775,roughness:.
 const melziPantMat=new THREE.MeshStandardMaterial({color:0x171719,roughness:.82,metalness:.04});
 const melziShoesMat=new THREE.MeshStandardMaterial({color:0xf2f1e9,roughness:.62,metalness:.04});
 const melziHairMat=new THREE.MeshStandardMaterial({color:0x5a3521,roughness:.96,metalness:.01});
-addMesh(melzi,new THREE.CapsuleGeometry(.42,.74,7,12),melziSweaterMat,0,1.28,.05,0,0,0);
-addMesh(melzi,new THREE.SphereGeometry(.35,14,10),melziSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
-addSmoothHair(melzi,melziHairMat);
+const melziRider=new THREE.Group();melziRider.name='reversd-rider';melzi.add(melziRider);
+addMesh(melziRider,new THREE.CapsuleGeometry(.42,.74,7,12),melziSweaterMat,0,1.28,.05,0,0,0);
+addMesh(melziRider,new THREE.SphereGeometry(.35,14,10),melziSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
+addSmoothHair(melziRider,melziHairMat);
 for(const s of [-1,1]){
-  addMesh(melzi,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
-  addMesh(melzi,new THREE.CapsuleGeometry(.095,.52,5,8),melziSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
-  addMesh(melzi,new THREE.CapsuleGeometry(.14,.62,5,8),melziSweaterMat,s*.52,1.34,-.12,.22,0,s*.12);
-  addMesh(melzi,new THREE.CapsuleGeometry(.16,.58,5,8),melziPantMat,s*.24,.58,.05,-.08,0,0);
-  addMesh(melzi,new THREE.BoxGeometry(.34,.18,.55),melziShoesMat,s*.24,.12,-.1);
+  addMesh(melziRider,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
+  addMesh(melziRider,new THREE.CapsuleGeometry(.095,.52,5,8),melziSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
+  addMesh(melziRider,new THREE.CapsuleGeometry(.14,.62,5,8),melziSweaterMat,s*.52,1.34,-.12,.22,0,s*.12);
+  addMesh(melziRider,new THREE.CapsuleGeometry(.16,.58,5,8),melziPantMat,s*.24,.58,.05,-.08,0,0);
+  addMesh(melziRider,new THREE.BoxGeometry(.34,.18,.55),melziShoesMat,s*.24,.12,-.1);
 }
-const melziMetalMat=new THREE.MeshStandardMaterial({color:0x6a7478,metalness:.7,roughness:.28});
-const melziLightMat=new THREE.MeshStandardMaterial({color:0xe6f1b0,emissive:0xbfd54a,emissiveIntensity:2,roughness:.3});
+const melziMetalMat=new THREE.MeshStandardMaterial({color:0x24282b,metalness:.82,roughness:.24});
+const melziChromeMat=new THREE.MeshStandardMaterial({color:0xbfc6c8,metalness:.95,roughness:.18});
+const melziRedMat=new THREE.MeshStandardMaterial({color:0xb5121f,metalness:.35,roughness:.32});
+const melziLightMat=new THREE.MeshStandardMaterial({color:0xfff1c4,emissive:0xffcf55,emissiveIntensity:3,roughness:.18});
+const melziRubberMat=new THREE.MeshStandardMaterial({color:0x080808,roughness:.9,metalness:.02});
+// Moto sportiva orientata lungo l'asse Z: ruote grandi, telaio rosso, serbatoio e scudo nero.
+const melziBike=new THREE.Group();melziBike.name='reversd-bike';melzi.add(melziBike);
+for(const z of [-.72,.72]){
+  addMesh(melziBike,new THREE.TorusGeometry(.39,.105,10,22),melziRubberMat,0,.42,z,Math.PI/2,0,0);
+  addMesh(melziBike,new THREE.CylinderGeometry(.12,.12,.09,12),melziChromeMat,0,.42,z,Math.PI/2,0,0);
+}
+addMesh(melziBike,new THREE.BoxGeometry(.18,.13,1.38),melziRedMat,0,.60,0,0,0,0);
+addMesh(melziBike,new THREE.BoxGeometry(.66,.42,.82),melziMetalMat,0,.86,.05,0,0,0).scale.set(1,.72,1);
+addMesh(melziBike,new THREE.SphereGeometry(.46,16,10),melziRedMat,0,1.08,-.15,0,0,0).scale.set(.82,.48,.92);
+addMesh(melziBike,new THREE.BoxGeometry(.72,.10,.46),melziRedMat,0,1.26,-.18,-.12,0,0);
+addMesh(melziBike,new THREE.BoxGeometry(.52,.12,.18),melziMetalMat,0,1.42,.28,0,0,0);
+addMesh(melziBike,new THREE.CylinderGeometry(.035,.035,.86,8),melziChromeMat,-.48,.92,-.04,0,0,.16);
+addMesh(melziBike,new THREE.CylinderGeometry(.035,.035,.86,8),melziChromeMat,.48,.92,-.04,0,0,-.16);
+addMesh(melziBike,new THREE.BoxGeometry(.14,.14,.12),melziLightMat,0,.92,-.62,0,0,0);
+addMesh(melziBike,new THREE.CylinderGeometry(.045,.045,.38,8),melziChromeMat,0,1.15,.68,Math.PI/2,0,0);
+const melziTractor=new THREE.Group();melziTractor.name='reversd-tractor';melziTractor.visible=false;melzi.add(melziTractor);
+const tractorGreen=new THREE.MeshStandardMaterial({color:0x347b32,roughness:.74,metalness:.12});
+const tractorYellow=new THREE.MeshStandardMaterial({color:0xe3bd36,roughness:.52,metalness:.28});
 for(const s of [-1,1]){
-  addMesh(melzi,new THREE.TorusGeometry(.28,.065,8,18),melziMetalMat,s*.44,.38,-.52,Math.PI/2,0,0);
-  addMesh(melzi,new THREE.TorusGeometry(.12,.025,7,14),melziLightMat,s*.44,.38,-.52,Math.PI/2,0,0,false,false);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(s===-1?.48:.31,.13,9,18),melziRubberMat);wheel.position.set(s*.53,.5,.43);wheel.rotation.y=Math.PI/2;melziTractor.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,12),tractorYellow);hub.position.copy(wheel.position);hub.rotation.z=Math.PI/2;melziTractor.add(hub);
 }
-addMesh(melzi,new THREE.BoxGeometry(.72,.22,.68),melziMetalMat,0,.55,-.42,0,0,0);
-addMesh(melzi,new THREE.CapsuleGeometry(.18,.38,6,10),melziMetalMat,.02,1.05,-.92,-.18,0,0);
+addMesh(melziTractor,new THREE.BoxGeometry(.78,.48,1.15),tractorGreen,0,.82,-.02);
+addMesh(melziTractor,new THREE.BoxGeometry(.48,.54,.5),tractorGreen,0,1.27,-.28);
+addMesh(melziTractor,new THREE.BoxGeometry(.05,.75,.06),melziChromeMat,-.23,1.42,-.3);
+addMesh(melziTractor,new THREE.BoxGeometry(.05,.75,.06),melziChromeMat,.23,1.42,-.3);
+addMesh(melziTractor,new THREE.BoxGeometry(.42,.05,.06),melziChromeMat,0,1.78,-.3);
+addMesh(melziTractor,new THREE.CylinderGeometry(.045,.06,.58,8),melziChromeMat,.29,1.3,.35);
+const melziUfo=new THREE.Group();melziUfo.name='reversd-ufo';melziUfo.visible=false;melzi.add(melziUfo);
+const ufoHull=new THREE.MeshStandardMaterial({color:0x9ba7b2,metalness:.86,roughness:.2});
+const ufoGlass=new THREE.MeshPhysicalMaterial({color:0x52dff3,emissive:0x087f9a,emissiveIntensity:.8,metalness:.35,roughness:.12,transparent:true,opacity:.82});
+addMesh(melziUfo,new THREE.CylinderGeometry(.92,.67,.22,32),ufoHull,0,.92,0);
+addMesh(melziUfo,new THREE.SphereGeometry(.48,20,12,0,Math.PI*2,0,Math.PI/2),ufoGlass,0,1.08,0);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;addMesh(melziUfo,new THREE.SphereGeometry(.075,8,6),melziLightMat,Math.cos(a)*.76,.87,Math.sin(a)*.76);}
+addMesh(melziUfo,new THREE.CylinderGeometry(.18,.38,.42,16,1,true),new THREE.MeshBasicMaterial({color:0x43ecff,transparent:true,opacity:.25,side:THREE.DoubleSide}),0,.56,0);
 
 {
 
@@ -884,6 +917,12 @@ function spawnWave(){const t=document.getElementById('waveText');t.textContent='
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[],vurroScarves=[];
 let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0;
 let player2BombReadyAt=0,player2ChangeReadyAt=0,player2VurroBoostActive=false;
+let reversdKillsP1=0,reversdKillsP2=0,reversdLevelP1=1,reversdLevelP2=1;
+let reversdHitNextP1=0,reversdHitNextP2=0;
+const REVERSD_COLLISION_COOLDOWN=650;
+const REVERSD_BIKE_DAMAGE=2;
+const REVERSD_TRACTOR_DAMAGE=3;
+const REVERSD_UFO_DAMAGE=2;
 let vurroBoostActive=false,vurroBoostReadyAt=0,vurroAura=null,player2VurroAura=null;
 let player2Lasers=[],p1Lasers=[];
 const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLAST_RADIUS=3,POOP_DAMAGE=3,CHANGE_COOLDOWN=5000,JUMP_MAX=7,JUMP_COOLDOWN=10000;
@@ -1071,8 +1110,17 @@ function hurtEnemy(e,dmg){
   for(const m of e.userData.flashMats){m.emissive.setHex(0xffb36a);m.emissiveIntensity=1.35;}
   return e.userData.hp<=0;
 }
-function onEnemyKilled(){
+function onEnemyKilled(owner='p1'){
   kills++;hp=Math.min(100,hp+2);score+=100*wave;
+  if(owner==='p2'){
+    if(player2Form==='melzi'){
+      reversdKillsP2++;
+      reversdLevelP2=reversdKillsP2>=30?3:reversdKillsP2>=20?2:1;
+    }
+  }else if(form==='melzi'){
+    reversdKillsP1++;
+    reversdLevelP1=reversdKillsP1>=30?3:reversdKillsP1>=20?2:1;
+  }
   const level=Math.min(3,Math.floor(kills/10));
   if(level>weaponLevel){
     weaponLevel=level;
@@ -1116,6 +1164,22 @@ function updateChangeHUD(){
   const rem=Math.max(0,changeReadyAt-performance.now()),cooling=rem>0,text=cooling?(rem/1000).toFixed(1)+'s':'PRONTO';
   if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);
 }
+function updateReversdModel(owner='p1'){
+  const isP1=owner==='p1';
+  const active=isP1?form==='melzi':player2Form==='melzi';
+  const level=isP1?reversdLevelP1:reversdLevelP2;
+  const model=isP1?melzi:avatar2.children[5];
+  if(!model)return;
+  if(model===melzi){
+    melziRider.visible=active&&level===1;
+    melziBike.visible=active&&level===1;
+    melziTractor.visible=active&&level===2;
+    melziUfo.visible=active&&level===3;
+  }else{
+    const bike=model.getObjectByName('reversd-bike'),tractor=model.getObjectByName('reversd-tractor'),ufo=model.getObjectByName('reversd-ufo'),rider=model.getObjectByName('reversd-rider');
+    if(rider)rider.visible=active&&level===1;if(bike)bike.visible=active&&level===1;if(tractor)tractor.visible=active&&level===2;if(ufo)ufo.visible=active&&level===3;
+  }
+}
 function changeForm(){
   if(!running)return;const now=performance.now();if(now<changeReadyAt)return;
   changeReadyAt=now+CHANGE_COOLDOWN;
@@ -1126,6 +1190,7 @@ function changeForm(){
   }
   if(form==='melzi'&&vurroAura){scene.remove(vurroAura);vurroAura=null;vurroBoostActive=false;}
   jaguar.visible=false;kangaroo.visible=false;human.visible=false;lexus.visible=false;vurro.visible=form==='vurro';melzi.visible=form==='melzi';
+  updateReversdModel('p1');
   jumpState.active=false;avatar.position.y=0;jumpRefreshAt=0;if(form==='kangaroo')jumpCharges=JUMP_MAX;
   updateActionHUD();updateChangeHUD();
 }
@@ -1470,7 +1535,7 @@ function activateVurroBoost(owner,ownerNumber){
   }
 }
 let player2VurroBoostReadyAt=0;
-function useAction(){if(!running)return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else if(form==='vurro')activateVurroBoost(player,'p1');else detonateBomb();}
+function useAction(){if(!running)return;if(form==='melzi')return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else if(form==='vurro')activateVurroBoost(player,'p1');else detonateBomb();}
 function clearEffects(){
   for(const crate of lexusCrates)stopLexusStereoSound(crate.sound);
   for(const puddle of piscioPuddles){scene.remove(puddle.group);puddle.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
@@ -1651,6 +1716,7 @@ function changePlayer2Form(){
   if(player2Form==='melzi'&&player2VurroAura){scene.remove(player2VurroAura);player2VurroAura=null;player2VurroBoostActive=false;}
   const kids=[...avatar2.children];
   kids.forEach((g,i)=>g.visible=i===0?player2Form==='jaguar':i===1?player2Form==='kangaroo':i===2?player2Form==='human':i===3?player2Form==='lexus':i===4?player2Form==='vurro':i===5?player2Form==='melzi':false);
+  updateReversdModel('p2');
   player2ChangeReadyAt=performance.now()+CHANGE_COOLDOWN;
 }
 function deployHumanFlagP2(){

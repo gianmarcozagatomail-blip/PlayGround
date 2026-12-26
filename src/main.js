@@ -362,6 +362,7 @@ function moveBlocked(entity,delta,radius=.52){
   if(pointBlocked(entity.position.x,entity.position.z,radius)){entity.position.z=oldZ;}
 }
 const crateSpecs=[[-7.4,-6.6,1.55,.08,true],[6.6,-6.4,1.55,-.1,true],[-8.4,4.2,1.55,.06,true],[4.5,6.2,1.45,-.12,true],[-2.6,5.7,1.05,.4,false]];
+const destroyableCrates=[];
 function buildCrate(spec){
   const [x,z,s,rot,stacked]=spec,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
   const h=1.15;
@@ -375,9 +376,28 @@ function buildCrate(spec){
     addMesh(g,texturedBox(ts,th,ts,ts,th),woodMat,.06,h+th/2,-.04,0,.22,0);
     addMesh(g,new THREE.BoxGeometry(ts+.02,.045,ts+.02),blackMetalMat,.06,h+th*.68,-.04,0,.22,0,false,true);
   }
-  addBoxCollider(x,z,s*.58,s*.58,rot);
+  const collider={x,z,hx:s*.58,hz:s*.58,rotation:rot};
+  solidColliders.push(collider);
+  destroyableCrates.push({mesh:g,x,z,s,rot,collider,destroyed:false});
 }
 crateSpecs.forEach(buildCrate);
+
+function destroyCratesWithMammoth(entity){
+  for(let i=destroyableCrates.length-1;i>=0;i--){
+    const crate=destroyableCrates[i];
+    if(crate.destroyed)continue;
+    const dx=entity.position.x-crate.x,dz=entity.position.z-crate.z;
+    const cos=Math.cos(-crate.rot),sin=Math.sin(-crate.rot);
+    const lx=crate.x+(dx*cos-dz*sin),lz=crate.z+(dx*sin+dz*cos);
+    if(Math.abs(lx-crate.x)<=crate.s*.58+.82&&Math.abs(lz-crate.z)<=crate.s*.58+.82){
+      crate.destroyed=true;
+      const colliderIndex=solidColliders.indexOf(crate.collider);
+      if(colliderIndex>=0)solidColliders.splice(colliderIndex,1);
+      scene.remove(crate.mesh);
+      shake=Math.max(shake,.14);
+    }
+  }
+}
 
 const bagGeo=new THREE.CapsuleGeometry(.2,.55,4,8);bagGeo.rotateZ(Math.PI/2);
 function sandbagWall(x,z,rot=0){
@@ -780,22 +800,35 @@ addMesh(melziBike,new THREE.CylinderGeometry(.035,.035,.86,8),melziChromeMat,.48
 addMesh(melziBike,new THREE.BoxGeometry(.14,.14,.12),melziLightMat,0,.92,-.62,0,0,0);
 addMesh(melziBike,new THREE.CylinderGeometry(.045,.045,.38,8),melziChromeMat,0,1.15,.68,Math.PI/2,0,0);
 const melziTractor=new THREE.Group();melziTractor.name='reversd-tractor';melziTractor.visible=false;melzi.add(melziTractor);
-const automobilePaint=new THREE.MeshStandardMaterial({color:0x1d5f9b,metalness:.72,roughness:.22});
-const automobileGlass=new THREE.MeshPhysicalMaterial({color:0x9ad8ea,metalness:.15,roughness:.08,transparent:true,opacity:.78});
-for(const z of [-.72,.72]){
-  for(const x of [-.62,.62]){
-    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,18),melziRubberMat);
-    wheel.position.set(x,.34,z);wheel.rotation.z=Math.PI/2;melziTractor.add(wheel);
-    addMesh(melziTractor,new THREE.CylinderGeometry(.16,.16,.19,12),melziChromeMat,x,.34,z,0,0,Math.PI/2);
-  }
+const mammothFur=new THREE.MeshStandardMaterial({color:0x5a3a24,roughness:.94,metalness:.02});
+const mammothDarkFur=new THREE.MeshStandardMaterial({color:0x352214,roughness:.98,metalness:.01});
+const mammothSkin=new THREE.MeshStandardMaterial({color:0x74543a,roughness:.88,metalness:.01});
+const mammothIvory=new THREE.MeshStandardMaterial({color:0xe6dcc1,roughness:.42,metalness:.08});
+const mammothHoof=new THREE.MeshStandardMaterial({color:0x24170f,roughness:.78,metalness:.03});
+
+// Mammut realistico: silhouette massiccia, pelliccia stratificata, quattro arti, testa, orecchie e zanne.
+addMesh(melziTractor,new THREE.SphereGeometry(.84,24,16),mammothFur,0,1.05,.05,0,0,0).scale.set(1.18,.82,1.48);
+addMesh(melziTractor,new THREE.SphereGeometry(.58,18,12),mammothDarkFur,0,.96,.12,0,0,0).scale.set(.98,.62,1.7);
+for(let i=0;i<18;i++){
+  const a=i*Math.PI*2/18,r=.68+(i%3)*.06;
+  addMesh(melziTractor,new THREE.ConeGeometry(.09,.34,6),mammothDarkFur,Math.cos(a)*r,.8+Math.sin(i*1.7)*.08,-.5+i*.08,Math.PI*.5,0,a);
 }
-addMesh(melziTractor,new THREE.BoxGeometry(1.55,.38,2.15),automobilePaint,0,.66,0);
-addMesh(melziTractor,new THREE.BoxGeometry(1.38,.62,1.18),automobilePaint,0,1.08,-.15);
-addMesh(melziTractor,new THREE.BoxGeometry(1.16,.42,.72),automobileGlass,0,1.22,-.34);
-addMesh(melziTractor,new THREE.BoxGeometry(.1,.38,.42),automobilePaint,.69,1.12,-.48);
-addMesh(melziTractor,new THREE.BoxGeometry(.1,.38,.42),automobilePaint,-.69,1.12,-.48);
-for(const x of [-.48,.48])addMesh(melziTractor,new THREE.BoxGeometry(.18,.12,.08),melziLightMat,x,.78,-1.09);
-addMesh(melziTractor,new THREE.BoxGeometry(.42,.12,.08),melziRedMat,0,.73,1.09);
+for(const x of [-.58,.58])for(const z of [-.74,.74]){
+  addMesh(melziTractor,new THREE.CylinderGeometry(.24,.31,.74,12),mammothFur,x,.61,z,0,0,0);
+  addMesh(melziTractor,new THREE.SphereGeometry(.29,14,10),mammothHoof,x,.22,z,0,0,0).scale.set(1,.62,1.18);
+}
+addMesh(melziTractor,new THREE.SphereGeometry(.52,20,14),mammothSkin,0,1.12,-1.18,0,0,0).scale.set(.96,.82,1.04);
+addMesh(melziTractor,new THREE.SphereGeometry(.16,14,10),mammothDarkFur,-.58,1.22,-1.18,0,.18,-.28).scale.set(.55,.88,.22);
+addMesh(melziTractor,new THREE.SphereGeometry(.16,14,10),mammothDarkFur,.58,1.22,-1.18,0,-.18,.28).scale.set(.55,.88,.22);
+addMesh(melziTractor,new THREE.CapsuleGeometry(.24,.62,7,12),mammothSkin,0,.78,-1.58,Math.PI/2,0,0).scale.set(.88,1,.72);
+addMesh(melziTractor,new THREE.SphereGeometry(.30,14,9),mammothSkin,0,.48,-1.78,0,0,0).scale.set(1.05,.72,.72);
+for(const x of [-.32,.32]){
+  addMesh(melziTractor,new THREE.CapsuleGeometry(.105,.72,7,10),mammothIvory,x,.72,-1.46,.58,0,x<0?-0.18:.18);
+}
+for(const x of [-.31,.31])for(const z of [-.1,.1]){
+  addMesh(melziTractor,new THREE.SphereGeometry(.055,8,6),new THREE.MeshStandardMaterial({color:0x15110e,roughness:.7}),x,1.18,-1.68+z);
+}
+for(const z of [-.46,.46])addMesh(melziTractor,new THREE.SphereGeometry(.045,8,6),melziLightMat,-.20,.88,z,0,0,0);
 const melziUfo=new THREE.Group();melziUfo.name='reversd-ufo';melziUfo.visible=false;melzi.add(melziUfo);
 const ufoHull=new THREE.MeshStandardMaterial({color:0x9ba7b2,metalness:.86,roughness:.2});
 const ufoGlass=new THREE.MeshPhysicalMaterial({color:0x52dff3,emissive:0x087f9a,emissiveIntensity:.8,metalness:.35,roughness:.12,transparent:true,opacity:.82});
@@ -2227,6 +2260,9 @@ function animate(now=performance.now()){
       for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.position.distanceToSquared(player2.position)<1.25*1.25){if(hurtEnemy(e,damage)){scene.remove(e);enemies.splice(i,1);onEnemyKilled('p2');}hit=true;break;}}
       if(hit){reversdHitNextP2=nowMs+REVERSD_COLLISION_COOLDOWN;shake=.12;}
     }
+
+    if(form==='melzi'&&reversdLevelP1===2)destroyCratesWithMammoth(player);
+    if(selectedMode==='offline'&&player2Form==='melzi'&&reversdLevelP2===2)destroyCratesWithMammoth(player2);
 
     // bullets may contain plain meshes (normal rounds) or wrapper objects
     // (rocket/laser). Cap the list as a hard guard against an update stall

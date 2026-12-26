@@ -847,7 +847,7 @@ function shoot(){
     const glass=addMesh(cup,new THREE.CylinderGeometry(.105,.075,.30,12,true),glassPurpleMat,0,0,0,false,false,false,false);
     const liquid=addMesh(cup,new THREE.CylinderGeometry(.074,.068,.08,12),liquidPurpleMat,0,-.10,0,false,false,false,false);
     cup.position.copy(start);cup.quaternion.setFromUnitVectors(UP,forward);scene.add(cup);
-    glassProjectiles.push({mesh:cup,dir:forward.clone(),life:1.6,speed:16,damage:2});
+    glassProjectiles.push({mesh:cup,dir:forward.clone(),life:1.6,speed:16,damage:1});
     const fm=new THREE.SpriteMaterial({map:flashTex,color:0xb67cff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
     const fs=new THREE.Sprite(fm);fs.position.copy(start);fs.scale.setScalar(.7);scene.add(fs);muzzleFlashes.push({sprite:fs,life:.05,maxLife:.05,maxScale:.7});
     return;
@@ -1244,17 +1244,40 @@ function playLexusShowSound(){
 function createLexusRabbit(position){
   playLexusShowSound();
   const rabbit=new THREE.Group();rabbit.position.set(position.x,.12,position.z);
-  const white=new THREE.MeshStandardMaterial({color:0xf1eee4,roughness:.72,metalness:0});
-  const pink=new THREE.MeshStandardMaterial({color:0xff9fb4,roughness:.65,metalness:.05});
-  addMesh(rabbit,new THREE.SphereGeometry(.36,12,8),white,0,.42,0,false,false,false,false).scale.set(.82,.75,.92);
-  addMesh(rabbit,new THREE.SphereGeometry(.12,10,6),white,-.17,.82,.02,false,false,false,false);
-  addMesh(rabbit,new THREE.SphereGeometry(.12,10,6),white,.17,.82,.02,false,false,false,false);
-  addMesh(rabbit,new THREE.CapsuleGeometry(.07,.34,4,8),white,-.13,1.02,.02,-.12,0,-.12,false,false,false,false);
-  addMesh(rabbit,new THREE.CapsuleGeometry(.07,.34,4,8),white,.13,1.02,.02,-.12,0,.12,false,false,false,false);
-  addMesh(rabbit,new THREE.SphereGeometry(.025,6,4),pink,-.14,.73,.28,false,false,false,false);
-  addMesh(rabbit,new THREE.SphereGeometry(.025,6,4),pink,.14,.73,.28,false,false,false,false);
-  addMesh(rabbit,new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0x111111}),-.11,.84,.30,false,false,false,false);
-  addMesh(rabbit,new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0x111111}),.11,.84,.30,false,false,false,false);
+  const white=new THREE.MeshStandardMaterial({color:0xf1eee4,roughness:.82,metalness:0});
+  const warmWhite=new THREE.MeshStandardMaterial({color:0xe6e1d5,roughness:.88,metalness:0});
+  const pink=new THREE.MeshStandardMaterial({color:0xdf9fa7,roughness:.58,metalness:.02});
+  const dark=new THREE.MeshBasicMaterial({color:0x101014});
+
+  // Anatomia da coniglio: tronco allungato, petto stretto, muso pronunciato e arti differenziati.
+  const body=addMesh(rabbit,new THREE.SphereGeometry(.38,18,12),warmWhite,0,.44,-.08,false,false,false,false);body.scale.set(.82,.68,1.18);body.rotation.x=-.08;
+  const chest=addMesh(rabbit,new THREE.SphereGeometry(.27,14,10),white,0,.40,.26,false,false,false,false);chest.scale.set(.78,.82,.72);
+  const rump=addMesh(rabbit,new THREE.SphereGeometry(.32,16,10),warmWhite,0,.43,-.35,false,false,false,false);rump.scale.set(.92,.82,1.05);
+
+  const neck=addMesh(rabbit,new THREE.SphereGeometry(.18,14,8),white,0,.67,.20,false,false,false,false);neck.scale.set(.82,.92,.78);
+  const head=addMesh(rabbit,new THREE.SphereGeometry(.23,16,10),white,0,.76,.38,false,false,false,false);head.scale.set(.94,.82,1.12);
+  const muzzle=addMesh(rabbit,new THREE.SphereGeometry(.13,14,8),warmWhite,0,.70,.58,false,false,false,false);muzzle.scale.set(.92,.62,1.12);
+
+  const nose=addMesh(rabbit,new THREE.SphereGeometry(.045,10,8),pink,0,.74,.70,false,false,false,false);nose.scale.set(1.05,.72,.75);
+  for(const s of [-1,1]){
+    const cheek=addMesh(rabbit,new THREE.SphereGeometry(.105,12,8),warmWhite,s*.12,.70,.58,false,false,false,false);cheek.scale.set(.72,.55,.72);
+    addMesh(rabbit,new THREE.SphereGeometry(.062,10,8),dark,s*.205,.82,.48,false,false,false,false).scale.set(.72,1.05,.42);
+    const ear=addMesh(rabbit,new THREE.CapsuleGeometry(.075,.42,5,10),warmWhite,s*.13,1.03,.25,-.10,0,s*.13,false,false,false,false);ear.scale.set(.82,.92,.58);
+    addMesh(rabbit,new THREE.CapsuleGeometry(.028,.28,5,8),pink,s*.13,1.06,.26,-.10,0,s*.13,false,false,false,false);
+
+    // Zampe anteriori corte e posteriori lunghe e robuste.
+    addMesh(rabbit,new THREE.CapsuleGeometry(.055,.24,5,8),warmWhite,s*.23,.27,.22,.18,0,s*.12,false,false,false,false);
+    addMesh(rabbit,new THREE.CapsuleGeometry(.085,.34,6,8),warmWhite,s*.26,.20,-.22,-.12,0,s*.20,false,false,false,false).scale.set(.95,1,.72);
+    addMesh(rabbit,new THREE.SphereGeometry(.105,10,6),warmWhite,s*.31,.09,-.28,false,false,false,false).scale.set(.85,.28,1.45);
+    addMesh(rabbit,new THREE.SphereGeometry(.055,8,6),warmWhite,s*.14,.08,.25,false,false,false,false).scale.set(.72,.25,1.18);
+
+    const whiskerMat=new THREE.LineBasicMaterial({color:0xcac3b4,transparent:true,opacity:.55});
+    for(let i=-1;i<=1;i++){
+      const a=new THREE.Vector3(s*.13,.70+i*.035,.68),b=new THREE.Vector3(s*.34,.71+i*.045,.79);
+      rabbit.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),whiskerMat));
+    }
+  }
+  addMesh(rabbit,new THREE.SphereGeometry(.085,10,8),warmWhite,0,.43,-.66,false,false,false,false).scale.set(1.0,.78,1.0);
   scene.add(rabbit);
   lexusRabbits.push({mesh:rabbit,level:1,kills:0,damage:LEXUS_RABBIT_DAMAGE,speed:2.25,expires:0,nextHit:0});
   return rabbit;
@@ -1491,7 +1514,7 @@ function shootPlayer2(){
     const cup=new THREE.Group();
     addMesh(cup,new THREE.CylinderGeometry(.12,.09,.28,10),glassPurpleMat,0,0,0,false,false,false,false);
     addMesh(cup,new THREE.CylinderGeometry(.09,.09,.16,10),liquidPurpleMat,0,-.02,0,false,false,false,false);
-    cup.position.copy(start);scene.add(cup);glassProjectiles.push({mesh:cup,dir:forward.clone(),life:1.8,speed:11,damage:2,owner:'p2'});
+    cup.position.copy(start);scene.add(cup);glassProjectiles.push({mesh:cup,dir:forward.clone(),life:1.8,speed:11,damage:1,owner:'p2'});
     return;
   }
   if(player2Form==='kangaroo'&&weaponLevel>=3){

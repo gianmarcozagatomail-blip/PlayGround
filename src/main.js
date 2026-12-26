@@ -396,9 +396,10 @@ function animateMammothImpact(obstacle,entity){
   const localX=dx*Math.cos(rot)-dz*Math.sin(rot);
   const localZ=dx*Math.sin(rot)+dz*Math.cos(rot);
   mammothFalls.push({
-    mesh:obstacle.mesh,elapsed:0,duration:.55,
+    mesh:obstacle.mesh,elapsed:0,duration:.72,
     axis:Math.abs(localX)>=Math.abs(localZ)?'z':'x',
     direction:Math.abs(localX)>=Math.abs(localZ)?Math.sign(localX||1):-Math.sign(localZ||1),
+    startPositionX:obstacle.mesh.position.x,startPositionY:obstacle.mesh.position.y,startPositionZ:obstacle.mesh.position.z,
     startRotationX:obstacle.mesh.rotation.x,startRotationZ:obstacle.mesh.rotation.z
   });
 }
@@ -1278,7 +1279,7 @@ function updateActionHUD(){
     const rem=Math.max(0,bombReadyAt-performance.now()),cooling=rem>0,text=cooling?(rem/1000).toFixed(1)+'s':'PRONTO';
     if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);btn.classList.remove('empty');
   }else if(form==='melzi'){
-    if(label.textContent!=='SUBWOOFER')label.textContent='SUBWOOFER';
+    if(label.textContent!=='CASSA')label.textContent='CASSA';
     const rem=Math.max(0,reversdBombReadyAt-performance.now()),cooling=rem>0,text=cooling?(rem/1000).toFixed(1)+'s':'PRONTO';
     if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);btn.classList.remove('empty');
   }else{
@@ -1716,7 +1717,7 @@ function deployReversdSubwooferP2(){
 function updateP2ActionHUD(){
   const btn=document.getElementById('mobileBomb2'),timer=document.getElementById('bombTimer2');if(!btn||!timer)return;
   const label=btn.querySelector('b')||null;const rem=Math.max(0,player2ReversdBombReadyAt-performance.now());
-  if(player2Form==='melzi'&&label&&label.textContent!=='SUBWOOFER')label.textContent='SUBWOOFER';
+  if(player2Form==='melzi'&&label&&label.textContent!=='CASSA')label.textContent='CASSA';
   const text=rem>0?(rem/1000).toFixed(1)+'s':'PRONTO';if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',rem>0);btn.classList.remove('empty');
 }
 function spawnReversdNote(crate){
@@ -2180,7 +2181,6 @@ function updateDust(dt){
   }
   dustGeo.attributes.position.needsUpdate=true;
 }
-const mammothShards=[];
 const mammothFalls=[];
 function updateEffects(dt){
   const nowMs=performance.now();
@@ -2189,29 +2189,18 @@ function updateEffects(dt){
     fall.elapsed=Math.min(fall.duration,fall.elapsed+dt);
     const t=fall.elapsed/fall.duration;
     const eased=t*t*(3-2*t);
-    const angle=fall.direction*eased*Math.PI*.38;
+    const angle=fall.direction*eased*Math.PI*.78;
     if(fall.axis==='z')fall.mesh.rotation.z=fall.startRotationZ+angle;
     else fall.mesh.rotation.x=fall.startRotationX+angle;
-    fall.mesh.position.y-=Math.sin(eased*Math.PI*.5)*dt*.42;
+    fall.mesh.position.x=fall.startPositionX+(fall.axis==='z'?fall.direction*eased*.16:0);
+    fall.mesh.position.z=fall.startPositionZ+(fall.axis==='x'?fall.direction*eased*.16:0);
+    fall.mesh.position.y=Math.max(.08,fall.startPositionY-eased*.95);
     if(fall.elapsed>=fall.duration){
       scene.remove(fall.mesh);
       mammothFalls.splice(i,1);
     }
   }
-  for(let i=mammothShards.length-1;i>=0;i--){
-    const shard=mammothShards[i];
-    shard.userData.impact.life-=dt;
-    shard.userData.impact.vy-=9.8*dt;
-    shard.position.x+=shard.userData.impact.vx*dt;
-    shard.position.y+=shard.userData.impact.vy*dt;
-    shard.position.z+=shard.userData.impact.vz*dt;
-    shard.rotation.x+=dt*4.2;shard.rotation.z+=dt*3.1;
-    if(shard.position.y<.08){shard.position.y=.08;shard.userData.impact.vy=Math.abs(shard.userData.impact.vy)*.3;shard.userData.impact.vx*=.65;shard.userData.impact.vz*=.65;}
-    const alpha=Math.max(0,Math.min(1,shard.userData.impact.life));
-    if(shard.material?.transparent!==true){shard.material=shard.material.clone();shard.material.transparent=true;}
-    shard.material.opacity=alpha;
-    if(shard.userData.impact.life<=0){scene.remove(shard);shard.geometry?.dispose();shard.material?.dispose();mammothShards.splice(i,1);}
-  }
+
   for(let i=vurroScarves.length-1;i>=0;i--){
     const scarf=vurroScarves[i];
     if(scarf.state==='out'){

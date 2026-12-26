@@ -989,6 +989,8 @@ let walkPhase=0,movingAmt=0,selectedMode='singleplayer',selectedChar='jaguar';
 let p1CharChosen=false,p2CharChosen=false,selectedP1Char='jaguar',selectedP2Char='jaguar';
 const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[],piscioPuddles=[],lexusRabbits=[];
 const HUMAN_ACTION_COOLDOWN=8000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=5000,LEXUS_CRATE_DURATION=5000,LEXUS_CRATE_RADIUS=2.8,LEXUS_RABBIT_DAMAGE=2;
+const REVERSD_ACTION_COOLDOWN=10000,REVERSD_CRATE_DURATION=7000,REVERSD_NOTE_DAMAGE=2,REVERSD_NOTE_INTERVAL=.65;
+let reversdSubwoofers=[],reversdNotes=[],reversdBombReadyAt=0,player2ReversdBombReadyAt=0;
 const glassPurpleMat=new THREE.MeshPhysicalMaterial({color:0xb98cff,transparent:true,opacity:.72,roughness:.12,metalness:.05,transmission:.25});
 const liquidPurpleMat=new THREE.MeshStandardMaterial({color:0x6f32ba,emissive:0x35106b,emissiveIntensity:.8,roughness:.25,metalness:.15});
 const allyMat=new THREE.MeshStandardMaterial({color:0x9f74ff,roughness:.55,metalness:.18});
@@ -1245,6 +1247,10 @@ function updateActionHUD(){
   }else if(form==='human'){
     if(label.textContent!=='BANDIERA')label.textContent='BANDIERA';
     const rem=Math.max(0,bombReadyAt-performance.now()),cooling=rem>0,text=cooling?(rem/1000).toFixed(1)+'s':'PRONTO';
+    if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);btn.classList.remove('empty');
+  }else if(form==='melzi'){
+    if(label.textContent!=='SUBWOOFER')label.textContent='SUBWOOFER';
+    const rem=Math.max(0,reversdBombReadyAt-performance.now()),cooling=rem>0,text=cooling?(rem/1000).toFixed(1)+'s':'PRONTO';
     if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',cooling);btn.classList.remove('empty');
   }else{
     if(label.textContent!=='BOMBA')label.textContent='BOMBA';
@@ -1630,7 +1636,72 @@ function activateVurroBoost(owner,ownerNumber){
   }
 }
 let player2VurroBoostReadyAt=0;
-function useAction(){if(!running)return;if(form==='melzi')return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else if(form==='vurro')activateVurroBoost(player,'p1');else detonateBomb();}
+function useAction(){if(!running)return;if(form==='melzi'){deployReversdSubwoofer();return;}if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else if(form==='vurro')activateVurroBoost(player,'p1');else detonateBomb();}
+
+function createReversdSubwoofer(position,owner='p1'){
+  const group=new THREE.Group();group.position.set(position.x,.12,position.z);scene.add(group);
+  const black=new THREE.MeshStandardMaterial({color:0x111116,roughness:.55,metalness:.18});
+  const purple=new THREE.MeshStandardMaterial({color:0x8d35b8,emissive:0x42145c,emissiveIntensity:.65,roughness:.35,metalness:.22});
+  const chrome=new THREE.MeshStandardMaterial({color:0x9f86b9,emissive:0x32213d,emissiveIntensity:.25,roughness:.28,metalness:.7});
+  const box=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.65,1.05),black);box.position.y=.82;box.castShadow=true;box.receiveShadow=true;group.add(box);
+  for(const z of [-.535,.535]){
+    const cone=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.12,20),purple);cone.position.set(0,.88,z);cone.rotation.x=Math.PI/2;group.add(cone);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.13,16),chrome);cap.position.set(0,.88,z);cap.rotation.x=Math.PI/2;group.add(cap);
+  }
+  const sub=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.14,20),purple);sub.position.set(0,.18,.56);sub.rotation.x=Math.PI/2;group.add(sub);
+  const pulse=new THREE.Mesh(new THREE.RingGeometry(.78,1.18,32),new THREE.MeshBasicMaterial({color:0xb46bd8,transparent:true,opacity:.55,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));pulse.rotation.x=-Math.PI/2;pulse.position.y=.03;group.add(pulse);
+  reversdSubwoofers.push({mesh:group,pulse,owner,expires:performance.now()+REVERSD_CRATE_DURATION,nextShot:performance.now()+400});
+}
+function deployReversdSubwoofer(){
+  if(!running||form!=='melzi')return;
+  const now=performance.now();if(now<reversdBombReadyAt)return;reversdBombReadyAt=now+REVERSD_ACTION_COOLDOWN;
+  createReversdSubwoofer(player.position,'p1');updateActionHUD();
+}
+function updateReversdSubwoofers(nowMs,dt){
+  for(let i=reversdSubwoofers.length-1;i>=0;i--){
+    const crate=reversdSubwoofers[i];
+    crate.mesh.rotation.y+=dt*.8;
+    crate.pulse.scale.setScalar(1+Math.sin(nowMs*.006)*.12);
+    crate.pulse.material.opacity=.42+Math.sin(nowMs*.008)*.16;
+    if(nowMs>=crate.nextShot){spawnReversdNote(crate);crate.nextShot=nowMs+REVERSD_NOTE_INTERVAL*1000;}
+    if(nowMs>=crate.expires){scene.remove(crate.mesh);reversdSubwoofers.splice(i,1);}
+  }
+  for(let i=reversdNotes.length-1;i>=0;i--){
+    const note=reversdNotes[i];note.life-=dt;
+    let nearest=null,nearestDistance=Infinity;
+    for(const enemy of enemies){const d=enemy.position.distanceToSquared(note.mesh.position);if(d<nearestDistance){nearestDistance=d;nearest=enemy;}}
+    if(nearest){const direction=nearest.position.clone();direction.y=1.05;direction.sub(note.mesh.position).normalize();note.mesh.position.addScaledVector(direction,note.speed*dt);note.mesh.lookAt(nearest.position);}
+    else note.mesh.position.addScaledVector(note.dir,note.speed*dt);
+    if(nearest&&note.mesh.position.distanceToSquared(new THREE.Vector3(nearest.position.x,1.05,nearest.position.z))<.34*.34){
+      if(hurtEnemy(nearest,REVERSD_NOTE_DAMAGE)){scene.remove(nearest);enemies.splice(enemies.indexOf(nearest),1);onEnemyKilled(note.owner);}else scene.remove(note.mesh);
+      scene.remove(note.mesh);reversdNotes.splice(i,1);continue;
+    }
+    if(note.life<=0){scene.remove(note.mesh);reversdNotes.splice(i,1);}
+  }
+}
+function deployReversdSubwooferP2(){
+  if(!running||player2Form!=='melzi')return;
+  const now=performance.now();if(now<player2ReversdBombReadyAt)return;player2ReversdBombReadyAt=now+REVERSD_ACTION_COOLDOWN;
+  createReversdSubwoofer(player2.position,'p2');updateP2ActionHUD();
+}
+function updateP2ActionHUD(){
+  const btn=document.getElementById('mobileBomb2'),timer=document.getElementById('bombTimer2');if(!btn||!timer)return;
+  const label=btn.querySelector('b')||null;const rem=Math.max(0,player2ReversdBombReadyAt-performance.now());
+  if(player2Form==='melzi'&&label&&label.textContent!=='SUBWOOFER')label.textContent='SUBWOOFER';
+  const text=rem>0?(rem/1000).toFixed(1)+'s':'PRONTO';if(timer.textContent!==text)timer.textContent=text;btn.classList.toggle('cooling',rem>0);btn.classList.remove('empty');
+}
+function spawnReversdNote(crate){
+  let nearest=null,nearestDistance=Infinity;
+  for(const enemy of enemies){const d=enemy.position.distanceToSquared(crate.mesh.position);if(d<nearestDistance){nearestDistance=d;nearest=enemy;}}
+  if(!nearest)return;
+  const start=crate.mesh.position.clone();start.y=1.35;
+  const target=nearest.position.clone();target.y=1.05;
+  const dir=target.sub(start).normalize();
+  const noteShape=new THREE.Shape();
+  const s=.23;noteShape.moveTo(0,0);noteShape.lineTo(s*.3,s*.12);noteShape.lineTo(s*.3,s*.85);noteShape.lineTo(s*.1,s*.72);noteShape.lineTo(s*.1,s*.25);noteShape.lineTo(0,.18);noteShape.closePath();
+  const note=new THREE.Mesh(new THREE.ShapeGeometry(noteShape),new THREE.MeshBasicMaterial({color:0xe3a7ff,side:THREE.DoubleSide,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
+  note.position.copy(start);note.rotation.x=-Math.PI/2;scene.add(note);reversdNotes.push({mesh:note,dir,speed:9,life:3,owner:crate.owner,target});
+}
 function clearEffects(){
   for(const crate of lexusCrates)stopLexusStereoSound(crate.sound);
   for(const puddle of piscioPuddles){scene.remove(puddle.group);puddle.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
@@ -1775,7 +1846,7 @@ document.getElementById('mobileReload').addEventListener('pointerdown',e=>{e.pre
 document.getElementById('mobileBomb').addEventListener('pointerdown',e=>{e.preventDefault();useAction();});
 document.getElementById('mobileChange').addEventListener('pointerdown',e=>{e.preventDefault();changeForm();});
 document.getElementById('mobileReload2').addEventListener('pointerdown',e=>{e.preventDefault();player2Reload();});
-document.getElementById('mobileBomb2').addEventListener('pointerdown',e=>{e.preventDefault();if(player2Form==='melzi')return;if(player2Form==='kangaroo'){dropPoop(player2.position.x,player2.position.z);}else if(player2Form==='human'){deployHumanFlagP2();}else if(player2Form==='lexus'){deployLexusCrateP2();}else detonateBombP2();});
+document.getElementById('mobileBomb2').addEventListener('pointerdown',e=>{e.preventDefault();if(player2Form==='melzi'){deployReversdSubwooferP2();}else if(player2Form==='kangaroo'){dropPoop(player2.position.x,player2.position.z);}else if(player2Form==='human'){deployHumanFlagP2();}else if(player2Form==='lexus'){deployLexusCrateP2();}else detonateBombP2();});
 document.getElementById('mobileChange2').addEventListener('pointerdown',e=>{e.preventDefault();changePlayer2Form();});
 
 function dash(){
@@ -1796,7 +1867,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Space')dash();
   if(selectedMode==='offline'&&e.code==='KeyK')changePlayer2Form();
   if(selectedMode==='offline'&&e.code==='KeyN')shootPlayer2();
-  if(selectedMode==='offline'&&e.code==='KeyM'){if(player2Form==='melzi')return;if(player2Form==='kangaroo')dropPoop(player2.position.x,player2.position.z);else if(player2Form==='human')deployHumanFlagP2();else if(player2Form==='lexus')deployLexusCrateP2();else detonateBombP2();}
+  if(selectedMode==='offline'&&e.code==='KeyM'){if(player2Form==='melzi')deployReversdSubwooferP2();else if(player2Form==='kangaroo')dropPoop(player2.position.x,player2.position.z);else if(player2Form==='human')deployHumanFlagP2();else if(player2Form==='lexus')deployLexusCrateP2();else detonateBombP2();}
   if(selectedMode==='offline'&&e.code==='KeyJ')player2Reload();
   if(e.code==='Digit1'||e.code==='Digit2'){
     if(e.code==='Digit3'&&weaponLevel>=1){weapon=2;updateHUD();}else if(e.code==='Digit1'||e.code==='Digit2'){weapon=e.code==='Digit1'?0:1;ammo=weapon?12:30;reserve=weapon?60:180;reloading=false;updateHUD();}
@@ -1930,7 +2001,7 @@ const previewData={
   human:['REYES','Arma primaria: bicchieri di vetro lanciati, efficaci a breve distanza.\nMossa speciale: bandiera con alleati per 10 secondi, cooldown 8 secondi.'],
   lexus:['LEXUS','Arma primaria: palle di fuoco esplosive con area crescente.\nMossa speciale: scatola che fa uscire un coniglio aggressivo per 5 secondi; aumenta potenza e dimensione coi nemici uccisi, poi esplode.'],
   vurro:['VICKX','Arma primaria: sciarpa dorata estensibile e riutilizzabile dopo il ritorno.\nMossa speciale: boost permanente fino alla fine del round, con aura nera.'],
-  melzi:['REVERSD','Nessuna abilità speciale.\nBase 0: moto con pilota umano.\nSuper a 10 kill: automobile con pilota umano e danno da collisione.\nIper a 20 kill: mammut che spacca le scatole.\nGhey a 30 kill: UFO con laser letale a distanza.']
+  melzi:['REVERSD','Mossa speciale: subwoofer temporaneo che spara note musicali al nemico più vicino, cooldown 10 secondi.\nBase 0: moto con pilota umano.\nSuper a 10 kill: automobile con pilota umano e danno da collisione.\nIper a 20 kill: mammut che spacca le scatole.\nGhey a 30 kill: UFO con laser letale a distanza.']
 };
 
 const previewScene=new THREE.Scene();
@@ -2055,7 +2126,9 @@ function startSelectedGame(){
   for(const crate of lexusCrates){stopLexusStereoSound(crate.sound);scene.remove(crate.mesh);}lexusCrates.length=0;
   for(const ally of allies)scene.remove(ally);allies.length=0;
   for(const flag of flags)scene.remove(flag.mesh);flags.length=0;
-  clearEffects();reloadToken++;reloading=false;bombReadyAt=0;changeReadyAt=0;player2ChangeReadyAt=0;dashReadyAt=0;lastShot=0;player2LastShot=0;waveTransition=false;keys={};
+  clearEffects();reloadToken++;reloading=false;bombReadyAt=0;reversdBombReadyAt=0;player2ReversdBombReadyAt=0;changeReadyAt=0;player2ChangeReadyAt=0;dashReadyAt=0;lastShot=0;player2LastShot=0;waveTransition=false;keys={};
+  for(const crate of reversdSubwoofers)scene.remove(crate.mesh);reversdSubwoofers=[];
+  for(const note of reversdNotes)scene.remove(note.mesh);reversdNotes=[];
   vurroBoostActive=false;player2VurroBoostActive=false;vurroBoostReadyAt=0;player2VurroBoostReadyAt=0;if(vurroAura){scene.remove(vurroAura);vurroAura=null;}if(player2VurroAura){scene.remove(player2VurroAura);player2VurroAura=null;}
   player.position.set(0,0,8);player.rotation.y=0;player.userData={};
   player2.position.set(2,0,8);player2.rotation.y=0;player2Form=p2Selected==='human'?'human':p2Selected==='lexus'?'lexus':p2Selected==='kangaroo'?'kangaroo':p2Selected==='vurro'?'vurro':p2Selected==='melzi'?'melzi':'jaguar';player2Ammo=30;player2Reloading=false;player2BombReadyAt=0;
@@ -2285,6 +2358,8 @@ function animate(now=performance.now()){
 
     if(form==='melzi'&&reversdLevelP1===2)destroyCratesWithMammoth(player);
     if(selectedMode==='offline'&&player2Form==='melzi'&&reversdLevelP2===2)destroyCratesWithMammoth(player2);
+
+    updateReversdSubwoofers(nowMs,dt);
 
     // bullets may contain plain meshes (normal rounds) or wrapper objects
     // (rocket/laser). Cap the list as a hard guard against an update stall

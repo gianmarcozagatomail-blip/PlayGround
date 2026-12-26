@@ -703,26 +703,26 @@ addMesh(lexus,new THREE.BoxGeometry(.34,.30,.30),lexusCardboardMat,-.60,.78,-.57
 addMesh(lexus,new THREE.BoxGeometry(.08,.31,.305),lexusTapeMat,-.60,.78,-.57,0,0,0,false,false);
 addMesh(lexus,new THREE.BoxGeometry(.34,.045,.305),lexusTapeMat,-.60,.94,-.57,0,0,0,false,false);
 
-const burro=new THREE.Group();burro.visible=false;burro.name='Burro';avatar.add(burro);
-const burroSkinMat=new THREE.MeshStandardMaterial({color:0xc99a78,roughness:.78,metalness:.01});
-const burroSweaterMat=new THREE.MeshStandardMaterial({color:0x777775,roughness:.82,metalness:.03});
-const burroPantMat=new THREE.MeshStandardMaterial({color:0x345a8a,roughness:.82,metalness:.03});
-const burroShoesMat=new THREE.MeshStandardMaterial({color:0x090909,roughness:.62,metalness:.08});
-const burroHairMat=new THREE.MeshStandardMaterial({color:0x5a3521,roughness:.96,metalness:.01});
-addMesh(burro,new THREE.CapsuleGeometry(.42,.74,7,12),burroSweaterMat,0,1.28,.05,0,0,0);
-addMesh(burro,new THREE.SphereGeometry(.35,14,10),burroSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
-addSmoothHair(burro,burroHairMat);
+const vurro=new THREE.Group();vurro.visible=false;vurro.name='Vurro';avatar.add(vurro);
+const vurroSkinMat=new THREE.MeshStandardMaterial({color:0xc99a78,roughness:.78,metalness:.01});
+const vurroSweaterMat=new THREE.MeshStandardMaterial({color:0x777775,roughness:.82,metalness:.03});
+const vurroPantMat=new THREE.MeshStandardMaterial({color:0x345a8a,roughness:.82,metalness:.03});
+const vurroShoesMat=new THREE.MeshStandardMaterial({color:0x090909,roughness:.62,metalness:.08});
+const vurroHairMat=new THREE.MeshStandardMaterial({color:0x5a3521,roughness:.96,metalness:.01});
+addMesh(vurro,new THREE.CapsuleGeometry(.42,.74,7,12),vurroSweaterMat,0,1.28,.05,0,0,0);
+addMesh(vurro,new THREE.SphereGeometry(.35,14,10),vurroSkinMat,0,2.04,-.08,0,0,0).scale.set(.9,1.05,.88);
+addSmoothHair(vurro,vurroHairMat);
 for(const s of [-1,1]){
-  addMesh(burro,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
-  addMesh(burro,new THREE.CapsuleGeometry(.095,.52,5,8),burroSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
-  addMesh(burro,new THREE.CapsuleGeometry(.14,.62,5,8),burroSweaterMat,s*.52,1.34,-.12,.22,0,s*.12);
-  addMesh(burro,new THREE.CapsuleGeometry(.16,.58,5,8),burroPantMat,s*.24,.58,.05,-.08,0,0);
-  addMesh(burro,new THREE.BoxGeometry(.34,.18,.55),burroShoesMat,s*.24,.12,-.1);
+  addMesh(vurro,new THREE.SphereGeometry(.055,8,6),eyeCatMat,s*.13,2.05,-.34,0,0,0,false,false);
+  addMesh(vurro,new THREE.CapsuleGeometry(.095,.52,5,8),vurroSkinMat,s*.52,1.34,-.12,.22,0,s*.12);
+  addMesh(vurro,new THREE.CapsuleGeometry(.14,.62,5,8),vurroSweaterMat,s*.52,1.34,-.12,.22,0,s*.12);
+  addMesh(vurro,new THREE.CapsuleGeometry(.16,.58,5,8),vurroPantMat,s*.24,.58,.05,-.08,0,0);
+  addMesh(vurro,new THREE.BoxGeometry(.34,.18,.55),vurroShoesMat,s*.24,.12,-.1);
 }
-const burroScarfGold=new THREE.MeshStandardMaterial({color:0xd6b84a,emissive:0x4a3608,emissiveIntensity:.35,roughness:.58,metalness:.12});
-const burroScarfWhite=new THREE.MeshStandardMaterial({color:0xf1eee1,roughness:.72,metalness:.02});
-addMesh(burro,new THREE.TorusGeometry(.31,.055,7,18),burroScarfGold,0,1.72,-.05,Math.PI/2,0,0,false,false);
-addMesh(burro,new THREE.CapsuleGeometry(.055,.72,5,8),burroScarfWhite,.42,1.43,-.68,.2,0,-.12);
+const vurroScarfGold=new THREE.MeshStandardMaterial({color:0xd6b84a,emissive:0x4a3608,emissiveIntensity:.35,roughness:.58,metalness:.12});
+const vurroScarfWhite=new THREE.MeshStandardMaterial({color:0xf1eee1,roughness:.72,metalness:.02});
+addMesh(vurro,new THREE.TorusGeometry(.31,.055,7,18),vurroScarfGold,0,1.72,-.05,Math.PI/2,0,0,false,false);
+addMesh(vurro,new THREE.CapsuleGeometry(.055,.72,5,8),vurroScarfWhite,.42,1.43,-.68,.2,0,-.12);
 
 const melzi=new THREE.Group();melzi.visible=false;melzi.name='Melzi';avatar.add(melzi);
 const melziSkinMat=new THREE.MeshStandardMaterial({color:0xc99a78,roughness:.78,metalness:.01});
@@ -1688,7 +1688,7 @@ const previewData={
   kangaroo:['CANGURO','Arma primaria: carabina a raffica, più precisa ai livelli superiori.\nMossa speciale: salto agile e pooo che esplode quando azionato.'],
   human:['PISCIO','Arma primaria: bicchieri di vetro lanciati, efficaci a breve distanza.\nMossa speciale: bandiera con alleati per 10 secondi, cooldown 8 secondi.'],
   lexus:['LEXUS','Arma primaria: palle di fuoco esplosive con area crescente.\nMossa speciale: scatola che fa uscire un coniglio aggressivo per 5 secondi; aumenta potenza e dimensione coi nemici uccisi, poi esplode.'],
-  burro:['BURRO','Arma primaria: sciarpa dorata estensibile e infinita, potenziabile fino al livello 3.\nMossa speciale: colpo ampio della sciarpa con danno crescente.'],
+  vurro:['VURRO','Arma primaria: sciarpa dorata estensibile e infinita, potenziabile fino al livello 3.\nMossa speciale: colpo ampio della sciarpa con danno crescente.'],
   melzi:['MELZI','Arma primaria: motorino veloce che danneggia al contatto.\nEvoluzioni permanenti: auto, UFO con laser one-shot e mammut lento immune ai danni.']
 };
 
@@ -1727,7 +1727,7 @@ function showAvatarPreview(char){
   const mount=document.getElementById('previewAvatar');
   if(!previewAvatar){mount.appendChild(previewRenderer.domElement);previewAvatar=new THREE.Group();previewScene.add(previewAvatar);}
   previewAvatar.clear();
-  const source={jaguar,kangaroo,human,lexus,burro,melzi}[char];
+  const source={jaguar,kangaroo,human,lexus,vurro,melzi}[char];
   if(!source)return;
   const model=source.clone(true);model.visible=true;
   model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(char==='jaguar'||char==='kangaroo'?source.scale.x:1);
@@ -1760,7 +1760,7 @@ previewAvatarMount.addEventListener('pointercancel',stopAvatarPreviewDrag);
 previewAvatarMount.addEventListener('lostpointercapture',()=>{previewDrag=false;previewAvatarMount.classList.remove('dragging');});
 function renderCharacterResults(category=characterCategory){
   characterCategory=category;
-  const characters=category==='human'?['human','lexus','burro','melzi']:['jaguar','kangaroo'];
+  const characters=category==='human'?['human','lexus','vurro','melzi']:['jaguar','kangaroo'];
   const results=document.getElementById('characterResults');
   results.innerHTML=characters.map(char=>`<button type="button" class="charChoice" data-char="${char}">${previewData[char][0]}</button>`).join('');
   document.querySelectorAll('.characterCategory').forEach(btn=>btn.classList.toggle('active',btn.dataset.category===category));
@@ -1804,8 +1804,8 @@ function startSelectedGame(){
   running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;weaponLevel=0;
   const p1Selected=selectedMode==='offline'?selectedP1Char:selectedChar;
   const p2Selected=selectedMode==='offline'?selectedP2Char:p1Selected;
-  form=p1Selected==='human'?'human':p1Selected==='lexus'?'lexus':p1Selected==='kangaroo'?'kangaroo':p1Selected==='burro'?'burro':p1Selected==='melzi'?'melzi':'jaguar';
-  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';burro.visible=form==='burro';melzi.visible=form==='melzi';
+  form=p1Selected==='human'?'human':p1Selected==='lexus'?'lexus':p1Selected==='kangaroo'?'kangaroo':p1Selected==='vurro'?'vurro':p1Selected==='melzi'?'melzi':'jaguar';
+  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';vurro.visible=form==='vurro';melzi.visible=form==='melzi';
   jumpCharges=JUMP_MAX;jumpRefreshAt=0;jumpState.active=false;avatar.position.y=0;jaguarLegs.forEach(l=>l.rotation.x=0);rooLegs.forEach(l=>l.rotation.x=0);movingAmt=0;walkPhase=0;
   enemies.forEach(en=>scene.remove(en));enemies=[];
   for(const cup of glassProjectiles){scene.remove(cup.mesh);cup.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}glassProjectiles.length=0;
@@ -1815,8 +1815,8 @@ function startSelectedGame(){
   for(const flag of flags)scene.remove(flag.mesh);flags.length=0;
   clearEffects();reloadToken++;reloading=false;bombReadyAt=0;changeReadyAt=0;dashReadyAt=0;lastShot=0;waveTransition=false;keys={};
   player.position.set(0,0,8);player.rotation.y=0;player.userData={};
-  player2.position.set(2,0,8);player2.rotation.y=0;player2Form=p2Selected==='human'?'human':p2Selected==='lexus'?'lexus':p2Selected==='kangaroo'?'kangaroo':p2Selected==='burro'?'burro':p2Selected==='melzi'?'melzi':'jaguar';player2Ammo=30;player2Reloading=false;player2BombReadyAt=0;
-  if(avatar2.children[0])avatar2.children[0].visible=player2Form==='jaguar';if(avatar2.children[1])avatar2.children[1].visible=player2Form==='kangaroo';if(avatar2.children[2])avatar2.children[2].visible=player2Form==='human';if(avatar2.children[3])avatar2.children[3].visible=player2Form==='lexus';if(avatar2.children[4])avatar2.children[4].visible=player2Form==='burro';if(avatar2.children[5])avatar2.children[5].visible=player2Form==='melzi';
+  player2.position.set(2,0,8);player2.rotation.y=0;player2Form=p2Selected==='human'?'human':p2Selected==='lexus'?'lexus':p2Selected==='kangaroo'?'kangaroo':p2Selected==='vurro'?'vurro':p2Selected==='melzi'?'melzi':'jaguar';player2Ammo=30;player2Reloading=false;player2BombReadyAt=0;
+  if(avatar2.children[0])avatar2.children[0].visible=player2Form==='jaguar';if(avatar2.children[1])avatar2.children[1].visible=player2Form==='kangaroo';if(avatar2.children[2])avatar2.children[2].visible=player2Form==='human';if(avatar2.children[3])avatar2.children[3].visible=player2Form==='lexus';if(avatar2.children[4])avatar2.children[4].visible=player2Form==='vurro';if(avatar2.children[5])avatar2.children[5].visible=player2Form==='melzi';
   camera.position.copy(player.position).add(cameraOffset());camera.lookAt(player.position.x,1,player.position.z);
   camera2.position.copy(player2.position).add(cameraOffset());camera2.lookAt(player2.position.x,1,player2.position.z);
   spawnWave();updateHUD();updateActionHUD();updateChangeHUD();

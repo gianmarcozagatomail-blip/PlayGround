@@ -18,11 +18,12 @@ app.innerHTML=`<style>
 @media(max-width:700px),(pointer:coarse){.card h1{font-size:40px}.bottom{left:14px;bottom:156px;width:210px}.top{left:14px;right:14px}.weapons{display:none}.brand{font-size:11px}.mission{display:block}.weapon{padding:8px}.controls{display:none}#touch{display:block}.ammo{font-size:20px}.score{font-size:18px}.card{padding:22px}.card p{font-size:14px}.bottom{padding-bottom:env(safe-area-inset-bottom)}}
 @media(max-height:500px){.card h1{font-size:34px}.card p{margin:8px}.bottom{bottom:130px}.stick{width:94px;height:94px}.stick:after{width:38px;height:38px;margin:-19px 0 0 -19px}.reload,.bomb,.change{bottom:max(126px,calc(env(safe-area-inset-bottom) + 126px))}}
 </style><div id="hud"><button type="button" id="exitMenu">ESCI</button><div class="top"><div class="brand"><b>IL MIO PROD È</b> GHEY</div><div class="mission">ONDATA <span id="waveNum">1</span> / 3<br><span class="score" id="score">000000</span></div></div><div class="wave" id="waveText">SETTORE SICURO</div><div id="cross"></div><div class="bottom"><div class="healthLabel"><span>SALUTE</span><span id="hpText">100</span></div><div class="bar"><div class="fill" id="hpFill"></div></div><div class="ammo" id="ammo">30 <span>/ 180</span></div></div><div class="weapons"><div class="weapon active" id="w1">01 CARABINA</div><div class="weapon" id="w2">02 ROTAIA</div><div class="weapon" id="w3" style="display:none">03 TRIADE</div></div><div id="touch"><div class="playerControls" id="p1Controls"><div class="stick" id="moveStick" style="left:20px"></div><div class="stick" id="aimStick" style="right:20px"></div><div class="touchBtn reload" id="mobileReload">RIC.</div><div class="touchBtn change" id="mobileChange"><b>CAMBIA</b><span id="changeTimer">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb"><b id="actionLabel">BOMBA</b><span id="bombTimer">PRONTO</span></div></div><div class="playerControls" id="p2Controls" style="display:none"><div class="stick" id="moveStick2" style="left:20px"></div><div class="stick" id="aimStick2" style="right:20px"></div><div class="touchBtn reload" id="mobileReload2">RIC.</div><div class="touchBtn change" id="mobileChange2"><b>CAMBIA</b><span id="changeTimer2">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb2"><b>AZIONE</b><span id="bombTimer2">PRONTO</span></div></div></div><div id="damage"></div></div><div id="panel"><div class="card"><div class="eyebrow">MI COLO</div><h1>il mio prod<br>è ghey</h1><p id="panelSubtitle">scegli la modalità di gioco</p>
-<div id="modeSelect"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="modeChoice" data-mode="singleplayer">SINGLEPLAYER</button><button type="button" class="modeChoice" data-mode="offline">MULTIPLAYER OFFLINE</button><button type="button" id="openControls">COMANDI</button></div></div>
+<div id="modeSelect"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="modeChoice" data-mode="singleplayer">SINGLEPLAYER</button><button type="button" class="modeChoice" data-mode="offline">MULTIPLAYER OFFLINE</button><button type="button" id="openControls">COMANDI</button><button type="button" id="openOptions">OPZIONI</button></div></div>
 <div id="avatarSelect" style="display:none"><div id="playerChoiceLabel" style="margin-bottom:8px;color:#c7a8ed;letter-spacing:2px"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button type="button" class="characterCategory active" data-category="human">UMANI</button><button type="button" class="characterCategory" data-category="animal">ANIMALI</button></div><div id="characterResults" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"></div><button id="modeBack" class="panelBack" type="button">← MODALITÀ</button></div>
 <div id="charPreview" style="display:none"><h2 id="previewName" style="margin:14px 0 8px;font-size:24px;color:#dfcaff"></h2><div id="previewAvatar" aria-label="Anteprima dell'avatar"></div><p id="previewText" style="max-width:520px;margin:0 auto;font-size:15px"></p><div style="display:flex;gap:8px;justify-content:center"><button type="button" id="confirmChar">SCEGLI</button><button type="button" id="previewBack" class="panelBack">← INDIETRO</button></div></div>
 <div id="controlsSelect" style="display:none"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" id="phoneControls">TELEFONO</button><button type="button" id="pcControls">PC</button></div><button type="button" id="controlsBack" class="panelBack">← TORNA INDIETRO</button></div>
 <div id="controlsInfo" style="display:none"><p id="controlsText"></p><button type="button" id="controlsInfoBack" class="panelBack">← TORNA INDIETRO</button></div>
+<div id="optionsSelect" style="display:none"><div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0"><span>MUSICA</span><button type="button" id="musicToggle" aria-label="Attiva o disattiva musica">ON</button></div><button type="button" id="optionsBack" class="panelBack">← TORNA INDIETRO</button></div>
 </div></div>`;
 
 const isTouchLayout=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=700;
@@ -1068,11 +1069,19 @@ function createLexusStereo(owner){
   return {stereo,ring};
 }
 let elevatorAudioContext=null,elevatorNodes=null,elevatorTimer=null;
+let musicEnabled=true;
+try{musicEnabled=(localStorage.getItem('musicEnabled')??'on')==='on';}catch{}
+function applyElevatorMusicSetting(){
+  if(!elevatorNodes)return;
+  const ctx=elevatorAudioContext,now=ctx.currentTime;
+  elevatorNodes.master.gain.cancelScheduledValues(now);
+  elevatorNodes.master.gain.setTargetAtTime(musicEnabled?.075:0,now,.05);
+}
 function setElevatorMusicIntensity(intense){
   if(!elevatorNodes)return;
   const ctx=elevatorAudioContext,now=ctx.currentTime;
   elevatorNodes.master.gain.cancelScheduledValues(now);
-  elevatorNodes.master.gain.setTargetAtTime(intense?.004:.075,now,.05);
+  elevatorNodes.master.gain.setTargetAtTime(musicEnabled?(intense?.004:.075):0,now,.05);
 }
 function startElevatorMusic(){
   try{
@@ -1233,6 +1242,7 @@ function endGame(win){
   document.getElementById('charPreview').style.display='none';
   document.getElementById('controlsSelect').style.display='none';
   document.getElementById('controlsInfo').style.display='none';
+  document.getElementById('optionsSelect').style.display='none';
   const card=p.querySelector('.card');
   card.querySelector('#panelPlayAgain')?.remove();
   card.querySelector('#panelExitMenu')?.remove();
@@ -1297,6 +1307,7 @@ function returnToMenu(){
   document.getElementById('charPreview').style.display='none';
   document.getElementById('controlsSelect').style.display='none';
   document.getElementById('controlsInfo').style.display='none';
+  document.getElementById('optionsSelect').style.display='none';
   document.querySelectorAll('.modeChoice').forEach(btn=>btn.classList.toggle('active',btn.dataset.mode===selectedMode));
   document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';
   document.getElementById('exitMenu').style.display='none';
@@ -1553,7 +1564,7 @@ function renderCharacterResults(category=characterCategory){
     document.getElementById('panelSubtitle').textContent='anteprima personaggio';
   }));
 }
-function showAvatarSelection(){modeSelect.style.display='none';avatarSelect.style.display='block';charPreview.style.display='none';document.getElementById('controlsSelect').style.display='none';document.getElementById('controlsInfo').style.display='none';document.getElementById('panelSubtitle').textContent='scegli il tuo personaggio';document.getElementById('playerChoiceLabel').textContent=selectedMode==='offline'?(p1CharChosen?'GIOCATORE 2 — SCEGLI':'GIOCATORE 1 — SCEGLI'):'';renderCharacterResults(characterCategory);}
+function showAvatarSelection(){modeSelect.style.display='none';avatarSelect.style.display='block';charPreview.style.display='none';document.getElementById('controlsSelect').style.display='none';document.getElementById('controlsInfo').style.display='none';document.getElementById('optionsSelect').style.display='none';document.getElementById('panelSubtitle').textContent='scegli il tuo personaggio';document.getElementById('playerChoiceLabel').textContent=selectedMode==='offline'?(p1CharChosen?'GIOCATORE 2 — SCEGLI':'GIOCATORE 1 — SCEGLI'):'';renderCharacterResults(characterCategory);}
 document.querySelectorAll('.modeChoice').forEach(btn=>btn.addEventListener('click',()=>{selectedMode=btn.dataset.mode;p1CharChosen=false;p2CharChosen=false;selectedP1Char='jaguar';selectedP2Char='jaguar';showAvatarSelection();}));
 document.getElementById('modeBack').addEventListener('click',()=>{avatarSelect.style.display='none';charPreview.style.display='none';modeSelect.style.display='block';p1CharChosen=false;p2CharChosen=false;document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';});
 document.querySelectorAll('.characterCategory').forEach(btn=>btn.addEventListener('click',()=>renderCharacterResults(btn.dataset.category)));
@@ -1564,6 +1575,12 @@ document.getElementById('phoneControls').addEventListener('click',()=>{document.
 document.getElementById('pcControls').addEventListener('click',()=>{document.getElementById('controlsSelect').style.display='none';document.getElementById('controlsInfo').style.display='block';document.getElementById('controlsText').innerHTML='GIOCATORE 1: WASD muove; tasto sinistro del mouse attacco primario (in alternativa Q); tasto destro mossa speciale (in alternativa E); R ricarica, C cambia.<br>GIOCATORE 2: FRECCE muove, N attacco primario, M mossa speciale, B ricarica, J cambia.';});
 document.getElementById('controlsBack').addEventListener('click',()=>{document.getElementById('controlsSelect').style.display='none';modeSelect.style.display='block';document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';});
 document.getElementById('controlsInfoBack').addEventListener('click',()=>{document.getElementById('controlsInfo').style.display='none';document.getElementById('controlsSelect').style.display='block';});
+const musicToggle=document.getElementById('musicToggle');
+function updateMusicToggle(){musicToggle.textContent=musicEnabled?'ON':'OFF';musicToggle.setAttribute('aria-pressed',musicEnabled?'true':'false');}
+updateMusicToggle();
+document.getElementById('openOptions').addEventListener('click',()=>{modeSelect.style.display='none';document.getElementById('optionsSelect').style.display='block';document.getElementById('panelSubtitle').textContent='opzioni';updateMusicToggle();});
+musicToggle.addEventListener('click',()=>{musicEnabled=!musicEnabled;try{localStorage.setItem('musicEnabled',musicEnabled?'on':'off');}catch{}updateMusicToggle();applyElevatorMusicSetting();if(musicEnabled&&!elevatorNodes)startElevatorMusic();});
+document.getElementById('optionsBack').addEventListener('click',()=>{document.getElementById('optionsSelect').style.display='none';modeSelect.style.display='block';document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';});
 
 function startSelectedGame(){
   gameToken++;

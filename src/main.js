@@ -780,18 +780,22 @@ addMesh(melziBike,new THREE.CylinderGeometry(.035,.035,.86,8),melziChromeMat,.48
 addMesh(melziBike,new THREE.BoxGeometry(.14,.14,.12),melziLightMat,0,.92,-.62,0,0,0);
 addMesh(melziBike,new THREE.CylinderGeometry(.045,.045,.38,8),melziChromeMat,0,1.15,.68,Math.PI/2,0,0);
 const melziTractor=new THREE.Group();melziTractor.name='reversd-tractor';melziTractor.visible=false;melzi.add(melziTractor);
-const tractorGreen=new THREE.MeshStandardMaterial({color:0x347b32,roughness:.74,metalness:.12});
-const tractorYellow=new THREE.MeshStandardMaterial({color:0xe3bd36,roughness:.52,metalness:.28});
-for(const s of [-1,1]){
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(s===-1?.48:.31,.13,9,18),melziRubberMat);wheel.position.set(s*.53,.5,.43);wheel.rotation.y=Math.PI/2;melziTractor.add(wheel);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,12),tractorYellow);hub.position.copy(wheel.position);hub.rotation.z=Math.PI/2;melziTractor.add(hub);
+const automobilePaint=new THREE.MeshStandardMaterial({color:0x1d5f9b,metalness:.72,roughness:.22});
+const automobileGlass=new THREE.MeshPhysicalMaterial({color:0x9ad8ea,metalness:.15,roughness:.08,transparent:true,opacity:.78});
+for(const z of [-.72,.72]){
+  for(const x of [-.62,.62]){
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,18),melziRubberMat);
+    wheel.position.set(x,.34,z);wheel.rotation.z=Math.PI/2;melziTractor.add(wheel);
+    addMesh(melziTractor,new THREE.CylinderGeometry(.16,.16,.19,12),melziChromeMat,x,.34,z,0,0,Math.PI/2);
+  }
 }
-addMesh(melziTractor,new THREE.BoxGeometry(.78,.48,1.15),tractorGreen,0,.82,-.02);
-addMesh(melziTractor,new THREE.BoxGeometry(.48,.54,.5),tractorGreen,0,1.27,-.28);
-addMesh(melziTractor,new THREE.BoxGeometry(.05,.75,.06),melziChromeMat,-.23,1.42,-.3);
-addMesh(melziTractor,new THREE.BoxGeometry(.05,.75,.06),melziChromeMat,.23,1.42,-.3);
-addMesh(melziTractor,new THREE.BoxGeometry(.42,.05,.06),melziChromeMat,0,1.78,-.3);
-addMesh(melziTractor,new THREE.CylinderGeometry(.045,.06,.58,8),melziChromeMat,.29,1.3,.35);
+addMesh(melziTractor,new THREE.BoxGeometry(1.55,.38,2.15),automobilePaint,0,.66,0);
+addMesh(melziTractor,new THREE.BoxGeometry(1.38,.62,1.18),automobilePaint,0,1.08,-.15);
+addMesh(melziTractor,new THREE.BoxGeometry(1.16,.42,.72),automobileGlass,0,1.22,-.34);
+addMesh(melziTractor,new THREE.BoxGeometry(.1,.38,.42),automobilePaint,.69,1.12,-.48);
+addMesh(melziTractor,new THREE.BoxGeometry(.1,.38,.42),automobilePaint,-.69,1.12,-.48);
+for(const x of [-.48,.48])addMesh(melziTractor,new THREE.BoxGeometry(.18,.12,.08),melziLightMat,x,.78,-1.09);
+addMesh(melziTractor,new THREE.BoxGeometry(.42,.12,.08),melziRedMat,0,.73,1.09);
 const melziUfo=new THREE.Group();melziUfo.name='reversd-ufo';melziUfo.visible=false;melzi.add(melziUfo);
 const ufoHull=new THREE.MeshStandardMaterial({color:0x9ba7b2,metalness:.86,roughness:.2});
 const ufoGlass=new THREE.MeshPhysicalMaterial({color:0x52dff3,emissive:0x087f9a,emissiveIntensity:.8,metalness:.35,roughness:.12,transparent:true,opacity:.82});
@@ -1019,7 +1023,16 @@ function shoot(){
     vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p1',ownerPos:player,state:'out',life:3.2,speed:vurroBoostActive?20:13,damage:2,hit:false});
     return;
   }
-  if(form==='melzi'&&reversdLevelP1===3)return;
+  if(form==='melzi'){
+    if(reversdLevelP1!==3)return;
+    const now=performance.now();if(now-lastShot<175)return;lastShot=now;
+    const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
+    const start=player.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.45);
+    const laser=new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),new THREE.MeshBasicMaterial({color:0xff174f,toneMapped:false}));
+    laser.position.copy(start);laser.scale.set(.7,.7,2.4);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
+    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:.9,damage:9999,owner:'p1',laser:true}});
+    return;
+  }
   if(form==='lexus'){
     const now=performance.now();if(now-lastShot<140)return;
     lastShot=now;
@@ -1115,11 +1128,11 @@ function onEnemyKilled(owner='p1'){
   if(owner==='p2'){
     if(player2Form==='melzi'){
       reversdKillsP2++;
-      reversdLevelP2=reversdKillsP2>=30?3:reversdKillsP2>=20?2:1;
+      reversdLevelP2=reversdKillsP2>=30?3:reversdKillsP2>=10?2:1;
     }
   }else if(form==='melzi'){
     reversdKillsP1++;
-    reversdLevelP1=reversdKillsP1>=30?3:reversdKillsP1>=20?2:1;
+    reversdLevelP1=reversdKillsP1>=30?3:reversdKillsP1>=10?2:1;
   }
   const level=Math.min(3,Math.floor(kills/10));
   if(level>weaponLevel){
@@ -1140,7 +1153,7 @@ function updateHUD(){
   document.getElementById('ammo').innerHTML=ammo+' <span>/ '+reserve+'</span>';
   document.getElementById('w1').classList.toggle('active',weapon===0);
   document.getElementById('w2').classList.toggle('active',weapon===1);
-  const w3=document.getElementById('w3');w3.style.display=weaponLevel>=1?'block':'none';w3.textContent='03 TRIADE · LV '+weaponLevel;w3.classList.toggle('active',weapon===2);
+  const w3=document.getElementById('w3');w3.style.display=weaponLevel>=1?'block':'none';w3.textContent='03 Super · LV '+weaponLevel;w3.classList.toggle('active',weapon===2);
 }
 function updateActionHUD(){
   const btn=document.getElementById('mobileBomb'),label=document.getElementById('actionLabel'),timer=document.getElementById('bombTimer');if(!btn||!label||!timer)return;
@@ -1771,7 +1784,14 @@ function shootPlayer2(){
     vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p2',ownerPos:player2,state:'out',life:3.2,speed:player2VurroBoostActive?20:13,damage:2,hit:false});
     return;
   }
-  if(player2Form==='melzi'&&reversdLevelP2===3)return;
+  if(player2Form==='melzi'){
+    if(reversdLevelP2!==3)return;
+    player2LastShot=now;
+    const laser=new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),new THREE.MeshBasicMaterial({color:0xff174f,toneMapped:false}));
+    laser.position.copy(start);laser.scale.set(.7,.7,2.4);laser.quaternion.setFromUnitVectors(UP,forward);scene.add(laser);
+    bullets.push({mesh:laser,userData:{dir:forward.clone(),life:.9,damage:9999,owner:'p2',laser:true}});
+    return;
+  }
   if(player2Form==='lexus'){
     player2LastShot=now;
     const fireball=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshBasicMaterial({color:0xff5a16,toneMapped:false}));
@@ -1829,7 +1849,7 @@ const previewData={
   human:['REYES','Arma primaria: bicchieri di vetro lanciati, efficaci a breve distanza.\nMossa speciale: bandiera con alleati per 10 secondi, cooldown 8 secondi.'],
   lexus:['LEXUS','Arma primaria: palle di fuoco esplosive con area crescente.\nMossa speciale: scatola che fa uscire un coniglio aggressivo per 5 secondi; aumenta potenza e dimensione coi nemici uccisi, poi esplode.'],
   vurro:['VICKX','Arma primaria: sciarpa dorata estensibile e riutilizzabile dopo il ritorno.\nMossa speciale: boost permanente fino alla fine del round, con aura nera.'],
-  melzi:['REVERSD','Nessuna abilità speciale.\nLivello 1: moto veloce e realistica con danno da collisione.\nLivello 2 a 20 kill: trattore che rompe le scatole muovendosi.\nLivello 3 a 30 kill: UFO con laser e attacco a distanza.']
+  melzi:['REVERSD','Nessuna abilità speciale.\nLivello 1: moto veloce e realistica con danno da collisione.\nLivello 2 a 10 kill: automobile realistica con danno da collisione.\nLivello 3 a 30 kill: UFO con laser letale a distanza.']
 };
 
 const previewScene=new THREE.Scene();
@@ -2334,7 +2354,8 @@ function animate(now=performance.now()){
       if(chase&&td>.02){
         to.multiplyScalar(1/td);
         const enemyMove=to.multiplyScalar(speedNow*dt);
-        moveBlocked(e,enemyMove,e.userData?.radius||.55);
+        e.position.x=THREE.MathUtils.clamp(e.position.x+enemyMove.x,-11.55,11.55);
+        e.position.z=THREE.MathUtils.clamp(e.position.z+enemyMove.z,-11.55,11.55);
         e.lookAt(tx,e.position.y,tz);
       }else if(!chase&&nowMs-e.userData.hit>900){
         e.userData.hit=nowMs;hp-=8+wave;

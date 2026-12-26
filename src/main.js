@@ -1458,7 +1458,7 @@ function createVurroAura(owner){
 function activateVurroBoost(owner,ownerNumber){
   if(!running)return;const now=performance.now();
   if(ownerNumber==='p1'){
-    if(now<v urroBoostReadyAt)return;
+    if(now<vurroBoostReadyAt)return;
     vurroBoostReadyAt=now+8000;vurroBoostUntil=now+6000;
     if(vurroAura)scene.remove(vurroAura);vurroAura=createVurroAura(owner);
   }else{

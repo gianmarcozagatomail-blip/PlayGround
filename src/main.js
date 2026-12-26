@@ -335,13 +335,16 @@ for(const sx of [-1,1]){
   }
 }
 const solidColliders=[];
+const destroyableObstacles=[];
 // scattered low cover blocks — reduced for more open movement
 for(const [x,z,w,d,rot] of [[2.9,1.4,1.8,.45,.24],[-3.4,-2.1,1.7,.45,-.38]]){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
   addMesh(g,texturedBox(w,.8,d,4,2),concreteMat,0,.4,0);
   addMesh(g,texturedBox(w+.1,.1,d+.18,4,2),concreteDarkMat,0,.85,0);
   addMesh(g,texturedBox(w+.2,.16,d+.18,4,2),concreteDarkMat,0,.08,0);
-  addBoxCollider(x,z,w*.5,d*.5,rot);
+  const collider={x,z,hx:w*.5,hz:d*.5,rotation:rot};
+  solidColliders.push(collider);
+  destroyableObstacles.push({mesh:g,x,z,hx:w*.5,hz:d*.5,rotation:rot,collider,destroyed:false});
 }
 
 function addBoxCollider(x,z,hx,hz,rotation=0){solidColliders.push({x,z,hx,hz,rotation});}
@@ -387,21 +390,37 @@ function buildCrate(spec){
 }
 crateSpecs.forEach(buildCrate);
 
-function destroyCratesWithMammoth(entity){
-  for(let i=destroyableCrates.length-1;i>=0;i--){
-    const crate=destroyableCrates[i];
-    if(crate.destroyed)continue;
-    const dx=entity.position.x-crate.x,dz=entity.position.z-crate.z;
-    const cos=Math.cos(-crate.rot),sin=Math.sin(-crate.rot);
-    const lx=crate.x+(dx*cos-dz*sin),lz=crate.z+(dx*sin+dz*cos);
-    if(Math.abs(lx-crate.x)<=crate.s*.58+.82&&Math.abs(lz-crate.z)<=crate.s*.58+.82){
-      crate.destroyed=true;
-      const colliderIndex=solidColliders.indexOf(crate.collider);
-      if(colliderIndex>=0)solidColliders.splice(colliderIndex,1);
-      scene.remove(crate.mesh);
-      shake=Math.max(shake,.14);
-    }
+function spawnMammothImpact(obstacle){
+  const count=10;
+  for(let i=0;i<count;i++){
+    const shard=addMesh(scene,new THREE.DodecahedronGeometry(.09+rnd()*(.06),0),i%2?concreteDarkMat:woodMat,
+      obstacle.x+(rnd()-.5)*.8, .25+rnd()*1.15, obstacle.z+(rnd()-.5)*.8,
+      rnd()*3,rnd()*3,rnd()*3,false,true);
+    shard.userData.impact={vx:(rnd()-.5)*3.8,vy:1.4+rnd()*2.8,vz:(rnd()-.5)*3.8,life:.65+rnd()*(.35)};
+    mammothShards.push(shard);
   }
+}
+function destroyObstacleWithMammoth(obstacle,entity,radius=.82){
+  if(obstacle.destroyed)return false;
+  const dx=entity.position.x-obstacle.x,dz=entity.position.z-obstacle.z;
+  const rot=obstacle.rot||obstacle.rotation||0;
+  const cos=Math.cos(-rot),sin=Math.sin(-rot);
+  const lx=obstacle.x+(dx*cos-dz*sin),lz=obstacle.z+(dx*sin+dz*cos);
+  const hx=obstacle.hx||obstacle.s*.58,hz=obstacle.hz||obstacle.s*.58;
+  if(Math.abs(lx-obstacle.x)<=hx+radius&&Math.abs(lz-obstacle.z)<=hz+radius){
+    obstacle.destroyed=true;
+    const colliderIndex=solidColliders.indexOf(obstacle.collider);
+    if(colliderIndex>=0)solidColliders.splice(colliderIndex,1);
+    spawnMammothImpact(obstacle);
+    scene.remove(obstacle.mesh);
+    shake=Math.max(shake,.22);
+    return true;
+  }
+  return false;
+}
+function destroyCratesWithMammoth(entity){
+  for(let i=destroyableCrates.length-1;i>=0;i--)destroyObstacleWithMammoth(destroyableCrates[i],entity);
+  for(let i=destroyableObstacles.length-1;i>=0;i--)destroyObstacleWithMammoth(destroyableObstacles[i],entity);
 }
 
 const bagGeo=new THREE.CapsuleGeometry(.2,.55,4,8);bagGeo.rotateZ(Math.PI/2);
@@ -414,7 +433,9 @@ function sandbagWall(x,z,rot=0){
       bag.scale.set(1,.8,.94);
     }
   });
-  addBoxCollider(x,z,1.75,.42,rot);
+  const collider={x,z,hx:1.75,hz:.42,rotation:rot};
+  solidColliders.push(collider);
+  destroyableObstacles.push({mesh:g,x,z,hx:1.75,hz:.42,rotation:rot,collider,destroyed:false});
 }
 sandbagWall(-4.3,1.6,.08);
 
@@ -467,7 +488,9 @@ function addBench(x,z,rot=0){
   addMesh(g,new THREE.BoxGeometry(2.1,.12,.48),woodBench,0,.55,0);
   addMesh(g,new THREE.BoxGeometry(2.1,.12,.12),woodBench,0,1.02,-.25);
   for(const lx of [-.82,.82]){addMesh(g,new THREE.BoxGeometry(.12,.55,.12),ironMat,lx,.28,.12);addMesh(g,new THREE.BoxGeometry(.12,.55,.12),ironMat,lx,.28,-.12);}
-  addBoxCollider(x,z,1.05,.38,rot);
+  const collider={x,z,hx:1.05,hz:.38,rotation:rot};
+  solidColliders.push(collider);
+  destroyableObstacles.push({mesh:g,x,z,hx:1.05,hz:.38,rotation:rot,collider,destroyed:false});
 }
 addBench(6.8,7.8,-.18);addBench(10.8,2.0,Math.PI/2);addBench(7.2,1.1,.28);
 
@@ -857,6 +880,11 @@ addMesh(melziUfo,new THREE.CylinderGeometry(.92,.67,.22,32),ufoHull,0,.92,0);
 addMesh(melziUfo,new THREE.SphereGeometry(.48,20,12,0,Math.PI*2,0,Math.PI/2),ufoGlass,0,1.08,0);
 for(let i=0;i<8;i++){const a=i*Math.PI/4;addMesh(melziUfo,new THREE.SphereGeometry(.075,8,6),melziLightMat,Math.cos(a)*.76,.87,Math.sin(a)*.76);}
 addMesh(melziUfo,new THREE.CylinderGeometry(.18,.38,.42,16,1,true),new THREE.MeshBasicMaterial({color:0x43ecff,transparent:true,opacity:.25,side:THREE.DoubleSide}),0,.56,0);
+// Il pilota umano resta visibile e sale sopra il disco quando Reversd raggiunge il livello 3.
+addMesh(melziUfo,new THREE.CapsuleGeometry(.24,.48,7,12),melziSweaterMat,0,1.48,-.04,0,0,0);
+addMesh(melziUfo,new THREE.SphereGeometry(.22,14,10),melziSkinMat,0,1.96,-.06,0,0,0).scale.set(.9,1.05,.88);
+for(const s of [-1,1])addMesh(melziUfo,new THREE.SphereGeometry(.045,8,6),eyeCatMat,s*.09,1.98,-.25,false,false,false,false);
+addSmoothHair(melziUfo,melziHairMat);
 
 {
 
@@ -2151,8 +2179,23 @@ function updateDust(dt){
   }
   dustGeo.attributes.position.needsUpdate=true;
 }
+const mammothShards=[];
 function updateEffects(dt){
   const nowMs=performance.now();
+  for(let i=mammothShards.length-1;i>=0;i--){
+    const shard=mammothShards[i];
+    shard.userData.impact.life-=dt;
+    shard.userData.impact.vy-=9.8*dt;
+    shard.position.x+=shard.userData.impact.vx*dt;
+    shard.position.y+=shard.userData.impact.vy*dt;
+    shard.position.z+=shard.userData.impact.vz*dt;
+    shard.rotation.x+=dt*4.2;shard.rotation.z+=dt*3.1;
+    if(shard.position.y<.08){shard.position.y=.08;shard.userData.impact.vy=Math.abs(shard.userData.impact.vy)*.3;shard.userData.impact.vx*=.65;shard.userData.impact.vz*=.65;}
+    const alpha=Math.max(0,Math.min(1,shard.userData.impact.life));
+    if(shard.material?.transparent!==true){shard.material=shard.material.clone();shard.material.transparent=true;}
+    shard.material.opacity=alpha;
+    if(shard.userData.impact.life<=0){scene.remove(shard);shard.geometry?.dispose();shard.material?.dispose();mammothShards.splice(i,1);}
+  }
   for(let i=vurroScarves.length-1;i>=0;i--){
     const scarf=vurroScarves[i];
     if(scarf.state==='out'){

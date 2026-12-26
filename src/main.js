@@ -1132,10 +1132,12 @@ function onEnemyKilled(owner='p1'){
     if(player2Form==='melzi'){
       reversdKillsP2++;
       reversdLevelP2=reversdKillsP2>=30?3:reversdKillsP2>=10?2:1;
+      updateReversdModel('p2');
     }
   }else if(form==='melzi'){
     reversdKillsP1++;
     reversdLevelP1=reversdKillsP1>=30?3:reversdKillsP1>=10?2:1;
+    updateReversdModel('p1');
   }
   const level=Math.min(3,Math.floor(kills/10));
   if(level>weaponLevel){
@@ -1154,9 +1156,25 @@ function updateHUD(){
   document.getElementById('hpFill').style.width=Math.max(0,hp)+'%';
   document.getElementById('score').textContent=String(score).padStart(6,'0');
   document.getElementById('ammo').innerHTML=ammo+' <span>/ '+reserve+'</span>';
-  document.getElementById('w1').classList.toggle('active',weapon===0);
-  document.getElementById('w2').classList.toggle('active',weapon===1);
-  const w3=document.getElementById('w3');w3.style.display=weaponLevel>=1?'block':'none';w3.textContent='03 Super · LV '+weaponLevel;w3.classList.toggle('active',weapon===2);
+
+  const characterData={
+    jaguar:['Lanciagranate','Bomba'],
+    kangaroo:['Carabina','Salta / Pooo'],
+    human:['Bicchieri','Bandiera'],
+    lexus:['Palle di fuoco','Coniglio'],
+    vurro:['Sciarpa','Boost'],
+    melzi:['Moto / Automobile / UFO','Nulla']
+  };
+  const data=characterData[form]||['Nulla','Nulla'];
+  const reversdLevel= form==='melzi' ? reversdLevelP1 : weaponLevel;
+  const transformName=reversdLevel===1?'Super':reversdLevel===2?'Iper':reversdLevel===3?'Ghey':'';
+
+  document.getElementById('w1').textContent='01 '+data[0];
+  document.getElementById('w2').textContent='02 '+data[1];
+  const w3=document.getElementById('w3');
+  w3.style.display=transformName?'block':'none';
+  w3.textContent='03 '+transformName;
+  document.querySelectorAll('.weapon').forEach(el=>el.classList.remove('active'));
 }
 function updateActionHUD(){
   const btn=document.getElementById('mobileBomb'),label=document.getElementById('actionLabel'),timer=document.getElementById('bombTimer');if(!btn||!label||!timer)return;
@@ -1965,6 +1983,7 @@ function startSelectedGame(){
   document.getElementById('panelPlayAgain')?.remove();
   document.getElementById('exitMenu').style.display='block';
   running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;weaponLevel=0;
+  reversdKillsP1=0;reversdKillsP2=0;reversdLevelP1=1;reversdLevelP2=1;
   const p1Selected=selectedMode==='offline'?selectedP1Char:selectedChar;
   const p2Selected=selectedMode==='offline'?selectedP2Char:p1Selected;
   form=p1Selected==='human'?'human':p1Selected==='lexus'?'lexus':p1Selected==='kangaroo'?'kangaroo':p1Selected==='vurro'?'vurro':p1Selected==='melzi'?'melzi':'jaguar';
@@ -1983,7 +2002,7 @@ function startSelectedGame(){
   if(avatar2.children[0])avatar2.children[0].visible=player2Form==='jaguar';if(avatar2.children[1])avatar2.children[1].visible=player2Form==='kangaroo';if(avatar2.children[2])avatar2.children[2].visible=player2Form==='human';if(avatar2.children[3])avatar2.children[3].visible=player2Form==='lexus';if(avatar2.children[4])avatar2.children[4].visible=player2Form==='vurro';if(avatar2.children[5])avatar2.children[5].visible=player2Form==='melzi';
   camera.position.copy(player.position).add(cameraOffset());camera.lookAt(player.position.x,1,player.position.z);
   camera2.position.copy(player2.position).add(cameraOffset());camera2.lookAt(player2.position.x,1,player2.position.z);
-  spawnWave();updateHUD();updateActionHUD();updateChangeHUD();
+  spawnWave();updateReversdModel('p1');updateReversdModel('p2');updateHUD();updateActionHUD();updateChangeHUD();
   try{renderer.domElement.requestPointerLock?.();}catch{}
 }
 

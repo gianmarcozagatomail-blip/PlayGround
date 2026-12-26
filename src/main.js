@@ -356,9 +356,14 @@ function pointBlocked(x,z,radius=.52){
 }
 function moveBlocked(entity,delta,radius=.52){
   const oldX=entity.position.x,oldZ=entity.position.z;
+  const mammothP1=entity===player&&form==='melzi'&&reversdLevelP1===2;
+  const mammothP2=entity===player2&&selectedMode==='offline'&&player2Form==='melzi'&&reversdLevelP2===2;
+  if(mammothP1||mammothP2)destroyCratesWithMammoth(entity);
   entity.position.x=THREE.MathUtils.clamp(oldX+delta.x,-11.55,11.55);
+  if(mammothP1||mammothP2)destroyCratesWithMammoth(entity);
   if(pointBlocked(entity.position.x,oldZ,radius)){entity.position.x=oldX;}
   entity.position.z=THREE.MathUtils.clamp(entity.position.z+delta.z,-11.55,11.55);
+  if(mammothP1||mammothP2)destroyCratesWithMammoth(entity);
   if(pointBlocked(entity.position.x,entity.position.z,radius)){entity.position.z=oldZ;}
 }
 const crateSpecs=[[-7.4,-6.6,1.55,.08,true],[6.6,-6.4,1.55,-.1,true],[-8.4,4.2,1.55,.06,true],[4.5,6.2,1.45,-.12,true],[-2.6,5.7,1.05,.4,false]];
@@ -784,21 +789,22 @@ const melziChromeMat=new THREE.MeshStandardMaterial({color:0xbfc6c8,metalness:.9
 const melziRedMat=new THREE.MeshStandardMaterial({color:0xb5121f,metalness:.35,roughness:.32});
 const melziLightMat=new THREE.MeshStandardMaterial({color:0xfff1c4,emissive:0xffcf55,emissiveIntensity:3,roughness:.18});
 const melziRubberMat=new THREE.MeshStandardMaterial({color:0x080808,roughness:.9,metalness:.02});
-// Moto sportiva orientata lungo l'asse Z: ruote grandi, telaio rosso, serbatoio e scudo nero.
+// Automobile 4x4 orientata lungo l'asse Z: torna al livello Super, sotto il pilota umano.
 const melziBike=new THREE.Group();melziBike.name='reversd-bike';melzi.add(melziBike);
-for(const z of [-.72,.72]){
-  addMesh(melziBike,new THREE.TorusGeometry(.39,.105,10,22),melziRubberMat,0,.42,z,Math.PI/2,0,0);
-  addMesh(melziBike,new THREE.CylinderGeometry(.12,.12,.09,12),melziChromeMat,0,.42,z,Math.PI/2,0,0);
+const automobilePaint=new THREE.MeshStandardMaterial({color:0x1d5f9b,metalness:.72,roughness:.22});
+const automobileGlass=new THREE.MeshPhysicalMaterial({color:0x9ad8ea,metalness:.15,roughness:.08,transparent:true,opacity:.78});
+for(const z of [-.72,.72])for(const x of [-.62,.62]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,18),melziRubberMat);
+  wheel.position.set(x,.34,z);wheel.rotation.z=Math.PI/2;melziBike.add(wheel);
+  addMesh(melziBike,new THREE.CylinderGeometry(.16,.16,.19,12),melziChromeMat,x,.34,z,0,0,Math.PI/2);
 }
-addMesh(melziBike,new THREE.BoxGeometry(.18,.13,1.38),melziRedMat,0,.60,0,0,0,0);
-addMesh(melziBike,new THREE.BoxGeometry(.66,.42,.82),melziMetalMat,0,.86,.05,0,0,0).scale.set(1,.72,1);
-addMesh(melziBike,new THREE.SphereGeometry(.46,16,10),melziRedMat,0,1.08,-.15,0,0,0).scale.set(.82,.48,.92);
-addMesh(melziBike,new THREE.BoxGeometry(.72,.10,.46),melziRedMat,0,1.26,-.18,-.12,0,0);
-addMesh(melziBike,new THREE.BoxGeometry(.52,.12,.18),melziMetalMat,0,1.42,.28,0,0,0);
-addMesh(melziBike,new THREE.CylinderGeometry(.035,.035,.86,8),melziChromeMat,-.48,.92,-.04,0,0,.16);
-addMesh(melziBike,new THREE.CylinderGeometry(.035,.035,.86,8),melziChromeMat,.48,.92,-.04,0,0,-.16);
-addMesh(melziBike,new THREE.BoxGeometry(.14,.14,.12),melziLightMat,0,.92,-.62,0,0,0);
-addMesh(melziBike,new THREE.CylinderGeometry(.045,.045,.38,8),melziChromeMat,0,1.15,.68,Math.PI/2,0,0);
+addMesh(melziBike,new THREE.BoxGeometry(1.55,.38,2.15),automobilePaint,0,.66,0);
+addMesh(melziBike,new THREE.BoxGeometry(1.38,.62,1.18),automobilePaint,0,1.08,-.15);
+addMesh(melziBike,new THREE.BoxGeometry(1.16,.42,.72),automobileGlass,0,1.22,-.34);
+addMesh(melziBike,new THREE.BoxGeometry(.1,.38,.42),automobilePaint,.69,1.12,-.48);
+addMesh(melziBike,new THREE.BoxGeometry(.1,.38,.42),automobilePaint,-.69,1.12,-.48);
+for(const x of [-.48,.48])addMesh(melziBike,new THREE.BoxGeometry(.18,.12,.08),melziLightMat,x,.78,-1.09);
+addMesh(melziBike,new THREE.BoxGeometry(.42,.12,.08),melziRedMat,0,.73,1.09);
 const melziTractor=new THREE.Group();melziTractor.name='reversd-tractor';melziTractor.visible=false;melzi.add(melziTractor);
 const mammothFur=new THREE.MeshStandardMaterial({color:0x5a3a24,roughness:.94,metalness:.02});
 const mammothDarkFur=new THREE.MeshStandardMaterial({color:0x352214,roughness:.98,metalness:.01});
@@ -1244,12 +1250,12 @@ function updateReversdModel(owner='p1'){
   if(!model)return;
   if(model===melzi){
     melziRider.visible=active&&(level===0||level===1||level===2);
-    melziBike.visible=active&&level===0;
-    melziTractor.visible=active&&(level===1||level===2);
+    melziBike.visible=active&&(level===0||level===1);
+    melziTractor.visible=active&&level===2;
     melziUfo.visible=active&&level===3;
   }else{
     const bike=model.getObjectByName('reversd-bike'),tractor=model.getObjectByName('reversd-tractor'),ufo=model.getObjectByName('reversd-ufo'),rider=model.getObjectByName('reversd-rider');
-    if(rider)rider.visible=active&&(level===0||level===1||level===2);if(bike)bike.visible=active&&level===0;if(tractor)tractor.visible=active&&(level===1||level===2);if(ufo)ufo.visible=active&&level===3;
+    if(rider)rider.visible=active&&(level===0||level===1||level===2);if(bike)bike.visible=active&&(level===0||level===1);if(tractor)tractor.visible=active&&level===2;if(ufo)ufo.visible=active&&level===3;
     model.traverse(o=>{if(o.isMesh){const vehicle=o.parent&&['reversd-bike','reversd-tractor','reversd-ufo','reversd-rider'].includes(o.parent.name);if(vehicle){if(!o.userData.p2Purple){o.material=o.material?.clone?.()||o.material;o.userData.p2Purple=true;}if(o.material?.color)o.material.color.setHex(0x7b35a8);}}});
   }
 }

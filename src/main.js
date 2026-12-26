@@ -23,7 +23,7 @@ app.innerHTML=`<style>
 <div id="charPreview" style="display:none"><h2 id="previewName" style="margin:14px 0 8px;font-size:24px;color:#dfcaff"></h2><div id="previewAvatar" aria-label="Anteprima dell'avatar"></div><p id="previewText" style="max-width:520px;margin:0 auto;font-size:15px"></p><div style="display:flex;gap:8px;justify-content:center"><button type="button" id="confirmChar">SCEGLI</button><button type="button" id="previewBack" class="panelBack">← INDIETRO</button></div></div>
 <div id="controlsSelect" style="display:none"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" id="phoneControls">TELEFONO</button><button type="button" id="pcControls">PC</button></div><button type="button" id="controlsBack" class="panelBack">← TORNA INDIETRO</button></div>
 <div id="controlsInfo" style="display:none"><p id="controlsText"></p><button type="button" id="controlsInfoBack" class="panelBack">← TORNA INDIETRO</button></div>
-<div id="optionsSelect" style="display:none"><div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0"><label for="musicVolume">MUSICA</label><input id="musicVolume" type="range" min="0" max="100" step="1" aria-label="Volume musica" style="width:min(220px,45vw);accent-color:#bd9ae9"><output id="musicVolumeValue" for="musicVolume" style="min-width:42px;text-align:right">100%</output></div><button type="button" id="optionsBack" class="panelBack">← TORNA INDIETRO</button></div>
+<div id="optionsSelect" style="display:none"><div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0"><label for="musicVolume">MUSICA</label><input id="musicVolume" type="range" min="0" max="100" step="1" aria-label="Volume musica" style="width:min(220px,45vw);accent-color:#bd9ae9"><output id="musicVolumeValue" for="musicVolume" style="min-width:42px;text-align:right">100%</output></div><div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0"><label for="soundVolume">SUONI</label><input id="soundVolume" type="range" min="0" max="100" step="1" aria-label="Volume effetti sonori" style="width:min(220px,45vw);accent-color:#bd9ae9"><output id="soundVolumeValue" for="soundVolume" style="min-width:42px;text-align:right">100%</output></div><button type="button" id="optionsBack" class="panelBack">← TORNA INDIETRO</button></div>
 </div></div>`;
 
 const isTouchLayout=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=700;
@@ -795,6 +795,7 @@ function addScorch(cx,cz,radius,mat){
   if(scorches.length>14){const old=scorches.shift();scene.remove(old);}
 }
 function spawnExplosionVisual(cx,cz,radius,kind){
+  playExplosionSound();
   const bomb=kind==='bomb';
   const cfg=bomb?{color:0xff9a3c,core:0xfff1c9,ring:0xffd27a,light:0xff9c45,lightPower:55,sphereScale:1.45,coreScale:.8,maxBlast:.55,maxCore:.95,ring:.52,smokeColor:0x292521,smokeCount:8,smokeRadius:radius*.85,sparkColor:'orange',sparkCount:24,sparkPower:7.5,scorch:scorchMatBomb,shake:.42,lightTime:.45,fireCount:8,fireColor:0xffb15e,fireSpread:radius*.16,fireTint:1.2}
               :{color:0xa5652c,core:0xe2b274,ring:0xc08a4a,light:0xc27a3a,lightPower:34,sphereScale:.75,coreScale:.42,maxBlast:.42,maxCore:.82,ring:.46,smokeColor:0x34271c,smokeCount:6,smokeRadius:radius*.78,sparkColor:'brown',sparkCount:11,sparkPower:4,scorch:scorchMatPoop,shake:.22,lightTime:.32,fireCount:4,fireColor:0x9a6534,fireSpread:radius*.15,fireTint:.9};
@@ -1069,24 +1070,26 @@ function createLexusStereo(owner){
   return {stereo,ring};
 }
 let elevatorAudioContext=null,elevatorNodes=null,elevatorTimer=null,elevatorMusicIntense=false;
-let musicVolume=100;
+let musicVolume=100,soundVolume=100;
 try{
   const savedVolume=localStorage.getItem('musicVolume');
   if(savedVolume!==null)musicVolume=Math.max(0,Math.min(100,Number(savedVolume)||0));
   else if(localStorage.getItem('musicEnabled')==='off')musicVolume=0;
+  const savedSoundVolume=localStorage.getItem('soundVolume');
+  if(savedSoundVolume!==null)soundVolume=Math.max(0,Math.min(100,Number(savedSoundVolume)||0));
 }catch{}
 function applyElevatorMusicSetting(){
   if(!elevatorNodes)return;
   const ctx=elevatorAudioContext,now=ctx.currentTime;
   elevatorNodes.master.gain.cancelScheduledValues(now);
+  elevatorNodes.wet.gain.cancelScheduledValues(now);
+  if(musicVolume===0){elevatorNodes.master.gain.setValueAtTime(0,now);elevatorNodes.wet.gain.setValueAtTime(0,now);return;}
   elevatorNodes.master.gain.setTargetAtTime((elevatorMusicIntense?.004:.075)*musicVolume/100,now,.05);
+  elevatorNodes.wet.gain.setTargetAtTime(.17*musicVolume/100,now,.05);
 }
 function setElevatorMusicIntensity(intense){
   elevatorMusicIntense=intense;
-  if(!elevatorNodes)return;
-  const ctx=elevatorAudioContext,now=ctx.currentTime;
-  elevatorNodes.master.gain.cancelScheduledValues(now);
-  elevatorNodes.master.gain.setTargetAtTime((elevatorMusicIntense?.004:.075)*musicVolume/100,now,.05);
+  applyElevatorMusicSetting();
 }
 function startElevatorMusic(){
   try{
@@ -1096,7 +1099,7 @@ function startElevatorMusic(){
     const ctx=elevatorAudioContext,master=ctx.createGain(),compressor=ctx.createDynamicsCompressor();
     const reverb=ctx.createConvolver(),wet=ctx.createGain();
     compressor.threshold.value=-18;compressor.knee.value=12;compressor.ratio.value=3.2;
-    master.gain.value=.075*musicVolume/100;wet.gain.value=.17;
+    master.gain.value=musicVolume===0?0:.075*musicVolume/100;wet.gain.value=.17*musicVolume/100;
     const impulseLength=Math.floor(ctx.sampleRate*.55),impulse=ctx.createBuffer(2,impulseLength,ctx.sampleRate);
     for(let channel=0;channel<2;channel++){
       const data=impulse.getChannelData(channel);
@@ -1155,8 +1158,29 @@ function startElevatorMusic(){
     playBeat();elevatorTimer=setInterval(playBeat,273);
   }catch{}
 }
-let lexusAudioContext=null;
+let lexusAudioContext=null,explosionNoiseBuffer=null;
+function playExplosionSound(){
+  if(soundVolume<=0)return;
+  try{
+    lexusAudioContext ||= new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=lexusAudioContext;if(ctx.state==='suspended')ctx.resume();
+    const now=ctx.currentTime,volume=soundVolume/100,master=ctx.createGain(),low=ctx.createOscillator(),lowGain=ctx.createGain();
+    master.gain.setValueAtTime(volume,now);master.connect(ctx.destination);
+    low.type='sine';low.frequency.setValueAtTime(105,now);low.frequency.exponentialRampToValueAtTime(36,now+.28);
+    lowGain.gain.setValueAtTime(.68,now);lowGain.gain.exponentialRampToValueAtTime(.0001,now+.32);low.connect(lowGain);lowGain.connect(master);low.start(now);low.stop(now+.34);
+    if(!explosionNoiseBuffer){
+      const length=Math.floor(ctx.sampleRate*.32);explosionNoiseBuffer=ctx.createBuffer(1,length,ctx.sampleRate);
+      const data=explosionNoiseBuffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+    }
+    const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),noiseGain=ctx.createGain();
+    noise.buffer=explosionNoiseBuffer;filter.type='lowpass';filter.frequency.setValueAtTime(1250,now);filter.frequency.exponentialRampToValueAtTime(260,now+.3);
+    noiseGain.gain.setValueAtTime(.52,now);noiseGain.gain.exponentialRampToValueAtTime(.0001,now+.3);
+    noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(master);noise.start(now);noise.stop(now+.32);
+    setTimeout(()=>{try{master.disconnect();}catch{}},400);
+  }catch{}
+}
 function startLexusStereoSound(){
+  if(soundVolume<=0)return null;
   try{
     lexusAudioContext ||= new (window.AudioContext||window.webkitAudioContext)();
     if(lexusAudioContext.state==='suspended')lexusAudioContext.resume();
@@ -1164,8 +1188,8 @@ function startLexusStereoSound(){
     compressor.threshold.value=-18;compressor.knee.value=12;compressor.ratio.value=5;
     bassFilter.type='lowpass';bassFilter.frequency.value=2400;
     master.gain.setValueAtTime(.0001,ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(.20,ctx.currentTime+.10);
-    master.gain.setValueAtTime(.20,ctx.currentTime+LEXUS_CRATE_DURATION/1000-.20);
+    master.gain.exponentialRampToValueAtTime(.20*soundVolume/100,ctx.currentTime+.10);
+    master.gain.setValueAtTime(.20*soundVolume/100,ctx.currentTime+LEXUS_CRATE_DURATION/1000-.20);
     master.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+LEXUS_CRATE_DURATION/1000);
     bassFilter.connect(compressor);compressor.connect(master);master.connect(ctx.destination);
 
@@ -1194,13 +1218,13 @@ function stopLexusStereoSound(sound){
   if(!lexusCrates.some(crate=>crate.sound && crate.sound!==sound)){setElevatorMusicIntensity(false);}
 }
 function playLexusShowSound(){
-  if(musicVolume<=0)return;
+  if(soundVolume<=0)return;
   try{
     elevatorAudioContext ||= new (window.AudioContext||window.webkitAudioContext)();
     const ctx=elevatorAudioContext;if(ctx.state==='suspended')ctx.resume();
     const now=ctx.currentTime,master=ctx.createGain();
     master.gain.setValueAtTime(.0001,now);
-    master.gain.exponentialRampToValueAtTime(.14*musicVolume/100,now+.035);
+    master.gain.exponentialRampToValueAtTime(.14*soundVolume/100,now+.035);
     master.gain.exponentialRampToValueAtTime(.0001,now+1.05);
     master.connect(ctx.destination);
     [523.25,659.25,783.99,1046.5].forEach((frequency,index)=>{
@@ -1606,10 +1630,13 @@ document.getElementById('pcControls').addEventListener('click',()=>{document.get
 document.getElementById('controlsBack').addEventListener('click',()=>{document.getElementById('controlsSelect').style.display='none';modeSelect.style.display='block';document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';});
 document.getElementById('controlsInfoBack').addEventListener('click',()=>{document.getElementById('controlsInfo').style.display='none';document.getElementById('controlsSelect').style.display='block';});
 const musicVolumeSlider=document.getElementById('musicVolume'),musicVolumeValue=document.getElementById('musicVolumeValue');
+const soundVolumeSlider=document.getElementById('soundVolume'),soundVolumeValue=document.getElementById('soundVolumeValue');
 function updateMusicVolumeControl(){musicVolumeSlider.value=String(musicVolume);musicVolumeValue.value=`${musicVolume}%`;musicVolumeValue.textContent=`${musicVolume}%`;}
-updateMusicVolumeControl();
-document.getElementById('openOptions').addEventListener('click',()=>{modeSelect.style.display='none';document.getElementById('optionsSelect').style.display='block';document.getElementById('panelSubtitle').textContent='opzioni';updateMusicVolumeControl();});
+function updateSoundVolumeControl(){soundVolumeSlider.value=String(soundVolume);soundVolumeValue.value=`${soundVolume}%`;soundVolumeValue.textContent=`${soundVolume}%`;}
+updateMusicVolumeControl();updateSoundVolumeControl();
+document.getElementById('openOptions').addEventListener('click',()=>{modeSelect.style.display='none';document.getElementById('optionsSelect').style.display='block';document.getElementById('panelSubtitle').textContent='opzioni';updateMusicVolumeControl();updateSoundVolumeControl();});
 musicVolumeSlider.addEventListener('input',()=>{musicVolume=Math.max(0,Math.min(100,Number(musicVolumeSlider.value)));try{localStorage.setItem('musicVolume',String(musicVolume));}catch{}updateMusicVolumeControl();applyElevatorMusicSetting();if(musicVolume>0&&!elevatorNodes)startElevatorMusic();});
+soundVolumeSlider.addEventListener('input',()=>{soundVolume=Math.max(0,Math.min(100,Number(soundVolumeSlider.value)));try{localStorage.setItem('soundVolume',String(soundVolume));}catch{}updateSoundVolumeControl();});
 document.getElementById('optionsBack').addEventListener('click',()=>{document.getElementById('optionsSelect').style.display='none';modeSelect.style.display='block';document.getElementById('panelSubtitle').textContent='scegli la modalità di gioco';});
 
 function startSelectedGame(){

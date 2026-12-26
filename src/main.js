@@ -266,6 +266,23 @@ const scorchMatPoop=new THREE.MeshBasicMaterial({color:0x2b1a0c,transparent:true
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),groundMat);
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
+// ---------- Green park zone ----------
+const grassMat=new THREE.MeshStandardMaterial({color:0x557b3b,roughness:.96,metalness:.01});
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(8.2,6.4),grassMat);
+grass.rotation.x=-Math.PI/2;grass.position.set(-7.7,0.018,7.8);grass.receiveShadow=true;scene.add(grass);
+const parkPathMat=new THREE.MeshStandardMaterial({color:0xc1ad80,roughness:.94,metalness:.01});
+const parkPath=new THREE.Mesh(new THREE.PlaneGeometry(1.05,6.25),parkPathMat);
+parkPath.rotation.x=-Math.PI/2;parkPath.position.set(-7.7,.022,7.8);parkPath.receiveShadow=true;scene.add(parkPath);
+const parkWoodMat=new THREE.MeshStandardMaterial({color:0x7a5030,roughness:.82,metalness:.03});
+function parkBench(x,z,rot=0){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+  addMesh(g,new THREE.BoxGeometry(2.1,.12,.42),parkWoodMat,0,.58,0,0,0,0,true,true);
+  addMesh(g,new THREE.BoxGeometry(2.1,.12,.14),parkWoodMat,0,.98,-.18,-.12,0,0,true,true);
+  for(const lx of [-.72,.72]){addMesh(g,new THREE.BoxGeometry(.12,.58,.12),ironMat,lx,.29,0,0,0,0,true,true);}
+  addSolidRect(x,z,1.05+.42,.21,rot);
+}
+parkBench(-9.2,8.1,.08);parkBench(-5.7,9.7,-.12);
+
 const marksCanvas=makeCanvas(512,512,(ctx,W,H)=>{
   ctx.clearRect(0,0,W,H);
   // faded lavender lane dashes
@@ -340,6 +357,49 @@ function buildCrate(spec){
   }
 }
 crateSpecs.forEach(buildCrate);
+
+// ---------- Expanded arena collision system ----------
+const ARENA_LIMIT=13.25;
+const solidRects=[];
+function addSolidRect(cx,cz,halfW,halfD,rot=0){solidRects.push({cx,cz,halfW,halfD,rot});}
+function addCenteredSolidRect(cx,cz,w,d,rot=0){addSolidRect(cx,cz,w/2,d/2,rot);}
+
+// Arena walls and pillars block movement while remaining outside the wide green zone.
+for(const sx of [-1,1]){
+  addCenteredSolidRect(sx*7.25,-12.5,11.3,.9);
+  addCenteredSolidRect(sx*7.25,12.5,11.3,.9);
+  addCenteredSolidRect(-12.5,sx*7.25,.9,11.3);
+  addCenteredSolidRect(12.5,sx*7.25,.9,11.3);
+  for(const sz of [-1,1])addCenteredSolidRect(sx*12.55,sz*12.55,1.35,1.35);
+  for(const a of [-1.95,1.95]){
+    addCenteredSolidRect(a,sx*12.5,1.05,1.05);
+    addCenteredSolidRect(sx*12.5,a,1.05,1.05);
+  }
+}
+
+// Box and cover geometry is registered as solid horizontal rectangles.
+for(const [x,z,s,rot,stacked] of crateSpecs)addSolidRect(x,z,s*.58,s*.58,rot);
+for(const [x,z,w,d,rot] of [[2.9,1.4,2.3,.55,.24],[-3.4,-2.1,2.1,.55,-.38],[.4,-4.5,1.9,.55,.06]])addSolidRect(x,z,w*.58,d*.58,rot);
+for(const [x,z,rot] of [[-4.3,1.6,.08],[4.2,-1.9,-.22]])addSolidRect(x,z,1.5,.48,rot);
+for(const [x,z] of [[-9.3,9.0],[-8.45,9.6],[9.4,-9.1],[8.65,-9.65],[-9.9,-2.2],[10.1,4.2]])addSolidRect(x,z,.38,.38);
+
+function pointInsideSolid(x,z,radius=.38){
+  x=THREE.MathUtils.clamp(x,-ARENA_LIMIT,ARENA_LIMIT);
+  z=THREE.MathUtils.clamp(z,-ARENA_LIMIT,ARENA_LIMIT);
+  for(const b of solidRects){
+    const dx=x-b.cx,dz=z-b.cz,c=Math.cos(-b.rot),s=Math.sin(-b.rot);
+    const lx=c*dx-s*dz,lz=s*dx+c*dz;
+    if(Math.abs(lx)<=b.halfW+radius&&Math.abs(lz)<=b.halfD+radius)return true;
+  }
+  return false;
+}
+function moveActor(actor,dx,dz,radius=.38){
+  const startX=actor.position.x,startZ=actor.position.z;
+  const tryX=THREE.MathUtils.clamp(startX+dx,-ARENA_LIMIT,ARENA_LIMIT);
+  if(!pointInsideSolid(tryX,startZ,radius))actor.position.x=tryX;
+  const tryZ=THREE.MathUtils.clamp(startZ+dz,-ARENA_LIMIT,ARENA_LIMIT);
+  if(!pointInsideSolid(actor.position.x,tryZ,radius))actor.position.z=tryZ;
+}
 
 const bagGeo=new THREE.CapsuleGeometry(.2,.55,4,8);bagGeo.rotateZ(Math.PI/2);
 function sandbagWall(x,z,rot=0){
@@ -762,7 +822,7 @@ function spawnCrocodile(){
   const tail=addMesh(model,new THREE.ConeGeometry(.27,.92,7),skin,0,.44,-1.05,-Math.PI/2,0,0,false,true,false,false);
   tail.scale.set(.82,.72,1);
 
-  const a=Math.random()*Math.PI*2,r=14.5+Math.random()*4.5;
+  const a=Math.random()*Math.PI*2,r=ARENA_LIMIT+.75+Math.random()*5.75;
   e.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
   const baseSpeed=1.65+wave*.12+Math.random()*.32;
   e.userData={hp:2+Math.floor(wave/3),speed:baseSpeed,hit:0,flashUntil:0,flashMats,phase:Math.random()*6.28,walk:0,lane:(Math.random()-.5)*1.1,limbs:{legL:null,legR:null,armL:null,armR:null},crocodile:true,model};
@@ -1014,7 +1074,10 @@ function kangarooJump(){
   jumpCharges--;if(jumpCharges===0)jumpRefreshAt=now+JUMP_COOLDOWN;updateActionHUD();
   const fwd=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));
   const end=player.position.clone().addScaledVector(fwd,2.6);
-  end.x=THREE.MathUtils.clamp(end.x,-10.7,10.7);end.y=0;end.z=THREE.MathUtils.clamp(end.z,-10.7,10.7);
+  end.x=THREE.MathUtils.clamp(end.x,-ARENA_LIMIT,ARENA_LIMIT);end.y=0;end.z=THREE.MathUtils.clamp(end.z,-ARENA_LIMIT,ARENA_LIMIT);
+  if(pointInsideSolid(end.x,end.z,.42)){
+    end.set(player.position.x,0,player.position.z);
+  }
   jumpState={active:true,t:0,duration:.62,start:player.position.clone(),end};
 }
 const poopMat=new THREE.MeshStandardMaterial({color:0x7f4f27,roughness:.94,metalness:0}),
@@ -1478,8 +1541,7 @@ document.getElementById('mobileChange2').addEventListener('pointerdown',e=>{e.pr
 function dash(){
   if(!running)return;const now=performance.now();if(now<dashReadyAt)return;dashReadyAt=now+1200;
   const dir=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));
-  player.position.addScaledVector(dir,3.4);
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-10.7,10.7);player.position.z=THREE.MathUtils.clamp(player.position.z,-10.7,10.7);
+  moveActor(player,dir.x*3.4,dir.z*3.4,.42);
 }
 window.addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
@@ -1856,8 +1918,7 @@ function animate(now=performance.now()){
     }
     const moving=move.lengthSq()>.0001&&!jumpState.active;
     if(moving){
-      move.normalize().multiplyScalar(7*dt);player.position.add(move);
-      player.position.x=THREE.MathUtils.clamp(player.position.x,-10.7,10.7);player.position.z=THREE.MathUtils.clamp(player.position.z,-10.7,10.7);
+      move.normalize().multiplyScalar(7*dt);moveActor(player,move.x,move.z,.42);
     }
     movingAmt+=((moving?1:0)-movingAmt)*Math.min(1,dt*10);
     if(!touchMode&&!pointerLocked){
@@ -1870,7 +1931,7 @@ function animate(now=performance.now()){
     }
     if(jumpState.active){
       jumpState.t+=dt;const jp=Math.min(1,jumpState.t/jumpState.duration);
-      player.position.lerpVectors(jumpState.start,jumpState.end,jp);avatar.position.y=Math.sin(Math.PI*jp)*2.35;
+      const nextJump=player.position.clone().lerp(jumpState.end,jp);if(jumpState.t===0||!pointInsideSolid(nextJump.x,nextJump.z,.42)){player.position.copy(nextJump);}avatar.position.y=Math.sin(Math.PI*jp)*2.35;
       if(jp>=1){jumpState.active=false;avatar.position.y=0;dropPoop(player.position.x,player.position.z);}
     }
     if(selectedMode==='offline'){
@@ -1878,8 +1939,7 @@ function animate(now=performance.now()){
       if(keys.ArrowUp)move2.z-=1;if(keys.ArrowDown)move2.z+=1;if(keys.ArrowLeft)move2.x-=1;if(keys.ArrowRight)move2.x+=1;
       if(touchMode){move2.x+=moveState2.x;move2.z+=moveState2.y;if(Math.abs(aimState2.x)+Math.abs(aimState2.y)>.15){player2.rotation.y=Math.atan2(-aimState2.x,-aimState2.y);shootPlayer2();}}
       if(move2.lengthSq()>.0001){
-        move2.normalize().multiplyScalar(7*dt);player2.position.add(move2);
-        player2.position.x=THREE.MathUtils.clamp(player2.position.x,-10.7,10.7);player2.position.z=THREE.MathUtils.clamp(player2.position.z,-10.7,10.7);
+        move2.normalize().multiplyScalar(7*dt);moveActor(player2,move2.x,move2.z,.42);
         const face=-Math.atan2(move2.z,move2.x)-Math.PI/2;player2.rotation.y=face;
       }
       const targetCam2=player2.position.clone().add(cameraOffset());
@@ -2039,23 +2099,23 @@ function animate(now=performance.now()){
       }
     }
     for(let i=enemies.length-1;i>=0;i--){
-      const e=enemies[i],ex=e.position.x,ez=e.position.z,outside=Math.abs(ex)>11.55||Math.abs(ez)>11.55,speedNow=e.userData.speed*(outside?1.85:1);
+      const e=enemies[i],ex=e.position.x,ez=e.position.z,outside=Math.abs(ex)>ARENA_LIMIT||Math.abs(ez)>ARENA_LIMIT,speedNow=e.userData.speed*(outside?1.85:1);
       let tx=player.position.x,tz=player.position.z;
-      const bx=11.55,lane=e.userData.lane;
+      const lane=e.userData.lane;
       if(outside){
         if(Math.abs(ex)>Math.abs(ez)){
           const s=Math.sign(ex);
-          if(Math.abs(ez-lane)>.7){tx=s*14.2;tz=lane;}else{tx=s*10.6;tz=lane;}
+          if(Math.abs(ez-lane)>.7){tx=s*ARENA_LIMIT;tz=lane;}else{tx=s*(ARENA_LIMIT-2);tz=lane;}
         }else{
           const s=Math.sign(ez);
-          if(Math.abs(ex-lane)>.7){tx=lane;tz=s*14.2;}else{tx=lane;tz=s*10.6;}
+          if(Math.abs(ex-lane)>.7){tx=lane;tz=s*ARENA_LIMIT;}else{tx=lane;tz=s*(ARENA_LIMIT-2);}
         }
       }
       const d=Math.hypot(player.position.x-ex,player.position.z-ez);
       const to=new THREE.Vector3(tx-ex,0,tz-ez),td=to.length();
       const chase=d>1.15;
       if(chase&&td>.02){
-        to.multiplyScalar(1/td);e.position.addScaledVector(to,speedNow*dt);
+        to.multiplyScalar(1/td);moveActor(e,to.x*speedNow*dt,to.z*speedNow*dt,.48);
         e.lookAt(tx,e.position.y,tz);
       }else if(!chase&&nowMs-e.userData.hit>900){
         e.userData.hit=nowMs;hp-=8+wave;

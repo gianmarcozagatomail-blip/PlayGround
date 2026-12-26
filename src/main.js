@@ -19,7 +19,7 @@ app.innerHTML=`<style>
 @media(max-height:500px){.card h1{font-size:34px}.card p{margin:8px}.bottom{bottom:130px}.stick{width:94px;height:94px}.stick:after{width:38px;height:38px;margin:-19px 0 0 -19px}.reload,.bomb,.change{bottom:max(126px,calc(env(safe-area-inset-bottom) + 126px))}}
 </style><div id="hud"><button type="button" id="exitMenu">ESCI</button><div class="top"><div class="brand"><b>IL MIO PROD È</b> GHEY</div><div class="mission">ONDATA <span id="waveNum">1</span> / 3<br><span class="score" id="score">000000</span></div></div><div class="wave" id="waveText">SETTORE SICURO</div><div id="cross"></div><div class="bottom"><div class="healthLabel"><span>SALUTE</span><span id="hpText">100</span></div><div class="bar"><div class="fill" id="hpFill"></div></div><div class="ammo" id="ammo">30 <span>/ 180</span></div></div><div class="weapons"><div class="weapon active" id="w1">01 CARABINA</div><div class="weapon" id="w2">02 ROTAIA</div><div class="weapon" id="w3" style="display:none">03 TRIADE</div></div><div id="touch"><div class="playerControls" id="p1Controls"><div class="stick" id="moveStick" style="left:20px"></div><div class="stick" id="aimStick" style="right:20px"></div><div class="touchBtn reload" id="mobileReload">RIC.</div><div class="touchBtn change" id="mobileChange"><b>CAMBIA</b><span id="changeTimer">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb"><b id="actionLabel">BOMBA</b><span id="bombTimer">PRONTO</span></div></div><div class="playerControls" id="p2Controls" style="display:none"><div class="stick" id="moveStick2" style="left:20px"></div><div class="stick" id="aimStick2" style="right:20px"></div><div class="touchBtn reload" id="mobileReload2">RIC.</div><div class="touchBtn change" id="mobileChange2"><b>CAMBIA</b><span id="changeTimer2">PRONTO</span></div><div class="touchBtn bomb" id="mobileBomb2"><b>AZIONE</b><span id="bombTimer2">PRONTO</span></div></div></div><div id="damage"></div></div><div id="panel"><div class="card"><div class="eyebrow">MI COLO</div><h1>il mio prod<br>è ghey</h1><p id="panelSubtitle">scegli la modalità di gioco</p>
 <div id="modeSelect"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="modeChoice" data-mode="singleplayer">SINGLEPLAYER</button><button type="button" class="modeChoice" data-mode="offline">MULTIPLAYER OFFLINE</button><button type="button" id="openControls">COMANDI</button><button type="button" id="openOptions">OPZIONI</button></div></div>
-<div id="avatarSelect" style="display:none"><div id="playerChoiceLabel" style="margin-bottom:8px;color:#c7a8ed;letter-spacing:2px"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button type="button" class="characterCategory active" data-category="human">UMANI</button><button type="button" class="characterCategory" data-category="animal">ANIMALI</button></div><div id="characterResults" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"></div><button id="modeBack" class="panelBack" type="button">← MODALITÀ</button></div>
+<div id="avatarSelect" style="display:none"><div id="playerChoiceLabel" style="margin-bottom:8px;color:#c7a8ed;letter-spacing:2px"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button type="button" class="characterCategory active" data-category="unemployed">UNEMPLOYED</button><button type="button" class="characterCategory" data-category="prod">PROD</button></div><div id="characterResults" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"></div><button id="modeBack" class="panelBack" type="button">← MODALITÀ</button></div>
 <div id="charPreview" style="display:none"><h2 id="previewName" style="margin:14px 0 8px;font-size:24px;color:#dfcaff"></h2><div id="previewAvatar" aria-label="Anteprima dell'avatar"></div><p id="previewText" style="max-width:520px;margin:0 auto;font-size:15px"></p><div style="display:flex;gap:8px;justify-content:center"><button type="button" id="confirmChar">SCEGLI</button><button type="button" id="previewBack" class="panelBack">← INDIETRO</button></div></div>
 <div id="controlsSelect" style="display:none"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" id="phoneControls">TELEFONO</button><button type="button" id="pcControls">PC</button></div><button type="button" id="controlsBack" class="panelBack">← TORNA INDIETRO</button></div>
 <div id="controlsInfo" style="display:none"><p id="controlsText"></p><button type="button" id="controlsInfoBack" class="panelBack">← TORNA INDIETRO</button></div>
@@ -628,7 +628,7 @@ function makeRooLeg(s){
 }
 makeRooLeg(-1);makeRooLeg(1);
 
-const human=new THREE.Group();human.visible=false;human.name='Piscio';avatar.add(human);
+const human=new THREE.Group();human.visible=false;human.name='Reyes';avatar.add(human);
 const humanSkinMat=new THREE.MeshStandardMaterial({color:0x50301f,roughness:.82,metalness:.01});
 const humanShirtMat=new THREE.MeshStandardMaterial({color:0x090909,roughness:.74,metalness:.05});
 const humanPantMat=new THREE.MeshStandardMaterial({color:0x080808,roughness:.82,metalness:.04});
@@ -722,7 +722,7 @@ addMesh(lexus,new THREE.BoxGeometry(.34,.30,.30),lexusCardboardMat,-.60,.78,-.57
 addMesh(lexus,new THREE.BoxGeometry(.08,.31,.305),lexusTapeMat,-.60,.78,-.57,0,0,0,false,false);
 addMesh(lexus,new THREE.BoxGeometry(.34,.045,.305),lexusTapeMat,-.60,.94,-.57,0,0,0,false,false);
 
-const vurro=new THREE.Group();vurro.visible=false;vurro.name='Vurro';avatar.add(vurro);
+const vurro=new THREE.Group();vurro.visible=false;vurro.name='Vickx';avatar.add(vurro);
 const vurroSkinMat=new THREE.MeshStandardMaterial({color:0xc99a78,roughness:.78,metalness:.01});
 const vurroSweaterMat=new THREE.MeshStandardMaterial({color:0x777775,roughness:.82,metalness:.03});
 const vurroPantMat=new THREE.MeshStandardMaterial({color:0x345a8a,roughness:.82,metalness:.03});
@@ -743,7 +743,7 @@ const vurroScarfWhite=new THREE.MeshStandardMaterial({color:0xf1eee1,roughness:.
 addMesh(vurro,new THREE.TorusGeometry(.31,.055,7,18),vurroScarfGold,0,1.72,-.05,Math.PI/2,0,0,false,false);
 addMesh(vurro,new THREE.CapsuleGeometry(.055,.72,5,8),vurroScarfWhite,.42,1.43,-.68,.2,0,-.12);
 
-const melzi=new THREE.Group();melzi.visible=false;melzi.name='Melzi';avatar.add(melzi);
+const melzi=new THREE.Group();melzi.visible=false;melzi.name='Reversd';avatar.add(melzi);
 const melziSkinMat=new THREE.MeshStandardMaterial({color:0xc99a78,roughness:.78,metalness:.01});
 const melziSweaterMat=new THREE.MeshStandardMaterial({color:0x777775,roughness:.82,metalness:.03});
 const melziPantMat=new THREE.MeshStandardMaterial({color:0x171719,roughness:.82,metalness:.04});
@@ -883,8 +883,8 @@ function spawnWave(){const t=document.getElementById('waveText');t.textContent='
 // ---------- Combat state & effects ----------
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[],vurroScarves=[];
 let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0;
-let player2BombReadyAt=0,player2ChangeReadyAt=0,player2VurroBoostUntil=0;
-let vurroBoostUntil=0,vurroBoostReadyAt=0,vurroAura=null,player2VurroAura=null;
+let player2BombReadyAt=0,player2ChangeReadyAt=0,player2VurroBoostActive=false;
+let vurroBoostActive=false,vurroBoostReadyAt=0,vurroAura=null,player2VurroAura=null;
 let player2Lasers=[],p1Lasers=[];
 const BOMB_COOLDOWN=10000,BOMB_RADIUS=6.5,BOMB_DAMAGE=6,POOP_RADIUS=1.5,POOP_BLAST_RADIUS=3,POOP_DAMAGE=3,CHANGE_COOLDOWN=5000,JUMP_MAX=7,JUMP_COOLDOWN=10000;
 let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefreshAt=0,jumpState={active:false,t:0,duration:.62,start:null,end:null};
@@ -973,12 +973,12 @@ function clearExplosions(){for(const ex of explosions){scene.remove(ex.blast,ex.
 function shoot(){
   if(!running||reloading)return;
   if(form==='vurro'){
-    const now=performance.now();const cooldown=now<vurroBoostUntil?110:220;if(now-lastShot<cooldown)return;lastShot=now;
+    const now=performance.now();const cooldown=vurroBoostActive?110:220;if(now-lastShot<cooldown)return;lastShot=now;
     const base=player.rotation.y,forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
     const start=player.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.15);
     const scarf=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.72,5,8),vurroScarfGold);
     scarf.rotation.z=Math.PI/2;scarf.position.copy(start);scene.add(scarf);
-    vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p1',ownerPos:player,state:'out',life:3.2,speed:now<vurroBoostUntil?20:13,damage:2,hit:false});
+    vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p1',ownerPos:player,state:'out',life:3.2,speed:vurroBoostActive?20:13,damage:2,hit:false});
     return;
   }
   if(form==='lexus'){
@@ -1119,11 +1119,13 @@ function updateChangeHUD(){
 function changeForm(){
   if(!running)return;const now=performance.now();if(now<changeReadyAt)return;
   changeReadyAt=now+CHANGE_COOLDOWN;
-  if(form==='jaguar'||form==='kangaroo')form=form==='jaguar'?'kangaroo':'jaguar';
-  else if(form==='human'||form==='lexus')form=form==='human'?'lexus':'human';
-  else if(form==='vurro'||form==='melzi')form=form==='vurro'?'melzi':'vurro';
-  else form='jaguar';
-  jaguar.visible=form==='jaguar';kangaroo.visible=form==='kangaroo';human.visible=form==='human';lexus.visible=form==='lexus';vurro.visible=form==='vurro';melzi.visible=form==='melzi';
+  if(form==='vurro'||form==='melzi'){
+    form=form==='vurro'?'melzi':'vurro';
+  }else{
+    return;
+  }
+  if(form==='melzi'&&vurroAura){scene.remove(vurroAura);vurroAura=null;vurroBoostActive=false;}
+  jaguar.visible=false;kangaroo.visible=false;human.visible=false;lexus.visible=false;vurro.visible=form==='vurro';melzi.visible=form==='melzi';
   jumpState.active=false;avatar.position.y=0;jumpRefreshAt=0;if(form==='kangaroo')jumpCharges=JUMP_MAX;
   updateActionHUD();updateChangeHUD();
 }
@@ -1459,11 +1461,11 @@ function activateVurroBoost(owner,ownerNumber){
   if(!running)return;const now=performance.now();
   if(ownerNumber==='p1'){
     if(now<vurroBoostReadyAt)return;
-    vurroBoostReadyAt=now+8000;vurroBoostUntil=now+6000;
+    vurroBoostActive=true;vurroBoostReadyAt=now+8000;
     if(vurroAura)scene.remove(vurroAura);vurroAura=createVurroAura(owner);
   }else{
     if(now<player2VurroBoostReadyAt)return;
-    player2VurroBoostReadyAt=now+8000;player2VurroBoostUntil=now+6000;
+    player2VurroBoostActive=true;player2VurroBoostReadyAt=now+8000;
     if(player2VurroAura)scene.remove(player2VurroAura);player2VurroAura=createVurroAura(owner);
   }
 }
@@ -1480,6 +1482,7 @@ function clearEffects(){
   for(const c of casings)scene.remove(c.mesh);casings=[];
   for(const f of muzzleFlashes){scene.remove(f.sprite);f.sprite.material.dispose();}muzzleFlashes=[];
   for(const s of scorches)scene.remove(s);scorches=[];
+  for(const scarf of vurroScarves){scene.remove(scarf.mesh);scarf.mesh.geometry.dispose();scarf.mesh.material.dispose();}vurroScarves=[];
   for(const b of bullets){
     const mesh=b?.mesh||b;
     if(mesh){scene.remove(mesh);mesh.geometry?.dispose?.();mesh.material?.dispose?.();}
@@ -1643,10 +1646,9 @@ window.addEventListener('keyup',e=>keys[e.code]=false);
 
 function changePlayer2Form(){
   if(!running)return;
-  if(player2Form==='jaguar'||player2Form==='kangaroo')player2Form=player2Form==='jaguar'?'kangaroo':'jaguar';
-  else if(player2Form==='human'||player2Form==='lexus')player2Form=player2Form==='human'?'lexus':'human';
-  else if(player2Form==='vurro'||player2Form==='melzi')player2Form=player2Form==='vurro'?'melzi':'vurro';
-  else player2Form='jaguar';
+  if(!(player2Form==='vurro'||player2Form==='melzi'))return;
+  player2Form=player2Form==='vurro'?'melzi':'vurro';
+  if(player2Form==='melzi'&&player2VurroAura){scene.remove(player2VurroAura);player2VurroAura=null;player2VurroBoostActive=false;}
   const kids=[...avatar2.children];
   kids.forEach((g,i)=>g.visible=i===0?player2Form==='jaguar':i===1?player2Form==='kangaroo':i===2?player2Form==='human':i===3?player2Form==='lexus':i===4?player2Form==='vurro':i===5?player2Form==='melzi':false);
   player2ChangeReadyAt=performance.now()+CHANGE_COOLDOWN;
@@ -1682,11 +1684,11 @@ function shootPlayer2(){
   const forward=new THREE.Vector3(-Math.sin(base),0,-Math.cos(base)).normalize();
   const start=player2.position.clone().add(new THREE.Vector3(.28,1.42,0)).addScaledVector(forward,1.35);
   if(player2Form==='vurro'){
-    const cooldown=now<player2VurroBoostUntil?110:220;if(now-player2LastShot<cooldown)return;player2LastShot=now;
+    const cooldown=player2VurroBoostActive?110:220;if(now-player2LastShot<cooldown)return;player2LastShot=now;
     const start=player2.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(forward,1.15);
     const scarf=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.72,5,8),vurroScarfGold);
     scarf.rotation.z=Math.PI/2;scarf.position.copy(start);scene.add(scarf);
-    vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p2',ownerPos:player2,state:'out',life:3.2,speed:now<player2VurroBoostUntil?20:13,damage:2,hit:false});
+    vurroScarves.push({mesh:scarf,dir:forward.clone(),owner:'p2',ownerPos:player2,state:'out',life:3.2,speed:player2VurroBoostActive?20:13,damage:2,hit:false});
     return;
   }
   if(player2Form==='lexus'){
@@ -1738,15 +1740,15 @@ function shootPlayer2(){
 const modeSelect=document.getElementById('modeSelect'),avatarSelect=document.getElementById('avatarSelect'),charPreview=document.getElementById('charPreview');
 document.addEventListener('pointerdown',startElevatorMusic,{once:true});
 document.addEventListener('keydown',startElevatorMusic,{once:true});
-let characterCategory='human';
+let characterCategory='unemployed';
 
 const previewData={
   jaguar:['JAGUAR','Arma primaria: lanciarazzi. Colpisce a distanza con esplosioni ad area.\nMossa speciale: bomba che danneggia tutti i nemici nelle vicinanze.'],
   kangaroo:['CANGURO','Arma primaria: carabina a raffica, più precisa ai livelli superiori.\nMossa speciale: salto agile e pooo che esplode quando azionato.'],
-  human:['PISCIO','Arma primaria: bicchieri di vetro lanciati, efficaci a breve distanza.\nMossa speciale: bandiera con alleati per 10 secondi, cooldown 8 secondi.'],
+  human:['REYES','Arma primaria: bicchieri di vetro lanciati, efficaci a breve distanza.\nMossa speciale: bandiera con alleati per 10 secondi, cooldown 8 secondi.'],
   lexus:['LEXUS','Arma primaria: palle di fuoco esplosive con area crescente.\nMossa speciale: scatola che fa uscire un coniglio aggressivo per 5 secondi; aumenta potenza e dimensione coi nemici uccisi, poi esplode.'],
-  vurro:['VURRO','Arma primaria: sciarpa dorata estensibile e infinita, potenziabile fino al livello 3.\nMossa speciale: colpo ampio della sciarpa con danno crescente.'],
-  melzi:['MELZI','Arma primaria: motorino veloce che danneggia al contatto.\nEvoluzioni permanenti: auto, UFO con laser one-shot e mammut lento immune ai danni.']
+  vurro:['VICKX','Arma primaria: sciarpa dorata estensibile e riutilizzabile dopo il ritorno.\nMossa speciale: boost permanente fino alla fine del round, con aura nera.'],
+  melzi:['REVERSD','Nessuna abilità speciale.\nLivello 1: moto veloce e realistica con danno da collisione.\nLivello 2 a 20 kill: trattore che rompe le scatole muovendosi.\nLivello 3 a 30 kill: UFO con laser e attacco a distanza.']
 };
 
 const previewScene=new THREE.Scene();
@@ -1817,7 +1819,7 @@ previewAvatarMount.addEventListener('pointercancel',stopAvatarPreviewDrag);
 previewAvatarMount.addEventListener('lostpointercapture',()=>{previewDrag=false;previewAvatarMount.classList.remove('dragging');});
 function renderCharacterResults(category=characterCategory){
   characterCategory=category;
-  const characters=category==='human'?['human','lexus','vurro','melzi']:['jaguar','kangaroo'];
+  const characters=category==='unemployed'?['human','lexus']:category==='prod'?['vurro','melzi']:['jaguar','kangaroo'];
   const results=document.getElementById('characterResults');
   results.innerHTML=characters.map(char=>`<button type="button" class="charChoice" data-char="${char}">${previewData[char][0]}</button>`).join('');
   document.querySelectorAll('.characterCategory').forEach(btn=>btn.classList.toggle('active',btn.dataset.category===category));
@@ -1870,7 +1872,8 @@ function startSelectedGame(){
   for(const crate of lexusCrates){stopLexusStereoSound(crate.sound);scene.remove(crate.mesh);}lexusCrates.length=0;
   for(const ally of allies)scene.remove(ally);allies.length=0;
   for(const flag of flags)scene.remove(flag.mesh);flags.length=0;
-  clearEffects();reloadToken++;reloading=false;bombReadyAt=0;changeReadyAt=0;dashReadyAt=0;lastShot=0;waveTransition=false;keys={};
+  clearEffects();reloadToken++;reloading=false;bombReadyAt=0;changeReadyAt=0;player2ChangeReadyAt=0;dashReadyAt=0;lastShot=0;player2LastShot=0;waveTransition=false;keys={};
+  vurroBoostActive=false;player2VurroBoostActive=false;vurroBoostReadyAt=0;player2VurroBoostReadyAt=0;if(vurroAura){scene.remove(vurroAura);vurroAura=null;}if(player2VurroAura){scene.remove(player2VurroAura);player2VurroAura=null;}
   player.position.set(0,0,8);player.rotation.y=0;player.userData={};
   player2.position.set(2,0,8);player2.rotation.y=0;player2Form=p2Selected==='human'?'human':p2Selected==='lexus'?'lexus':p2Selected==='kangaroo'?'kangaroo':p2Selected==='vurro'?'vurro':p2Selected==='melzi'?'melzi':'jaguar';player2Ammo=30;player2Reloading=false;player2BombReadyAt=0;
   if(avatar2.children[0])avatar2.children[0].visible=player2Form==='jaguar';if(avatar2.children[1])avatar2.children[1].visible=player2Form==='kangaroo';if(avatar2.children[2])avatar2.children[2].visible=player2Form==='human';if(avatar2.children[3])avatar2.children[3].visible=player2Form==='lexus';if(avatar2.children[4])avatar2.children[4].visible=player2Form==='vurro';if(avatar2.children[5])avatar2.children[5].visible=player2Form==='melzi';
@@ -1893,6 +1896,33 @@ function updateDust(dt){
   dustGeo.attributes.position.needsUpdate=true;
 }
 function updateEffects(dt){
+  const nowMs=performance.now();
+  for(let i=vurroScarves.length-1;i>=0;i--){
+    const scarf=vurroScarves[i];
+    if(scarf.state==='out'){
+      scarf.mesh.position.addScaledVector(scarf.dir,scarf.speed*dt);
+      if(scarf.mesh.position.distanceTo(scarf.ownerPos.position)>6.5)scarf.state='return';
+    }else{
+      const ownerPos=scarf.ownerPos.position.clone().add(new THREE.Vector3(0,1.35,0));
+      const returnDir=ownerPos.sub(scarf.mesh.position);
+      const distance=returnDir.length();
+      if(distance<.45){
+        scene.remove(scarf.mesh);scarf.mesh.geometry.dispose();scarf.mesh.material.dispose();vurroScarves.splice(i,1);continue;
+      }
+      scarf.mesh.position.addScaledVector(returnDir.normalize(),scarf.speed*1.15*dt);
+    }
+    scarf.life-=dt;
+    for(let j=enemies.length-1;j>=0;j--){
+      const enemy=enemies[j];
+      if(scarf.mesh.position.distanceToSquared(enemy.position.clone().add(new THREE.Vector3(0,.8,0)))<=.72*.72){
+        if(hurtEnemy(enemy,scarf.damage)){scene.remove(enemy);enemies.splice(j,1);onEnemyKilled();}
+        if(scarf.state==='out')scarf.state='return';
+      }
+    }
+    if(scarf.life<=0){
+      scene.remove(scarf.mesh);scarf.mesh.geometry.dispose();scarf.mesh.material.dispose();vurroScarves.splice(i,1);
+    }
+  }
   for(let i=explosions.length-1;i>=0;i--){
     const ex=explosions[i];ex.life-=dt;const t=Math.min(1,1-Math.max(0,ex.life/ex.maxLife)),e=t*t*(3-2*t);
     ex.blast.scale.setScalar(.25+e*ex.sphereScale);ex.blast.material.opacity=(1-e)*ex.maxBlast;
@@ -1940,7 +1970,6 @@ function updateEffects(dt){
   }
   if(poops.length){const pt=performance.now()*.004,ps=1+Math.sin(pt)*.06;poopRingMat.opacity=.4+Math.sin(pt)*.1;for(const p of poops)p.ring.scale.setScalar(POOP_RADIUS*ps);}
 
-  const nowMs=performance.now();
   for(let i=lexusFireballs.length-1;i>=0;i--){
     const b=lexusFireballs[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,b.speed*dt);
     let hit=false;
@@ -2008,7 +2037,7 @@ function animate(now=performance.now()){
     }
     const moving=move.lengthSq()>.0001&&!jumpState.active;
     if(moving){
-      const boost=form==='vurro'&&performance.now()<vurroBoostUntil?1.55:1;
+      const boost=form==='vurro'&&vurroBoostActive?1.55:1;
       move.normalize().multiplyScalar(7*boost*dt);moveBlocked(player,move,.52);
     }
     movingAmt+=((moving?1:0)-movingAmt)*Math.min(1,dt*10);
@@ -2030,7 +2059,7 @@ function animate(now=performance.now()){
       if(keys.ArrowUp)move2.z-=1;if(keys.ArrowDown)move2.z+=1;if(keys.ArrowLeft)move2.x-=1;if(keys.ArrowRight)move2.x+=1;
       if(touchMode){move2.x+=moveState2.x;move2.z+=moveState2.y;if(Math.abs(aimState2.x)+Math.abs(aimState2.y)>.15){player2.rotation.y=Math.atan2(-aimState2.x,-aimState2.y);shootPlayer2();}}
       if(move2.lengthSq()>.0001){
-        const boost=player2Form==='vurro'&&performance.now()<player2VurroBoostUntil?1.55:1;
+        const boost=player2Form==='vurro'&&player2VurroBoostActive?1.55:1;
         move2.normalize().multiplyScalar(7*boost*dt);moveBlocked(player2,move2,.52);
         const face=-Math.atan2(move2.z,move2.x)-Math.PI/2;player2.rotation.y=face;
       }

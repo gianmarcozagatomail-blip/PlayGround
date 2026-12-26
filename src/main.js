@@ -335,6 +335,7 @@ for(const sx of [-1,1]){
     addMesh(scene,texturedBox(1.17,.15,1.17,4,2),concreteDarkMat,sx*12.5,2.12,a);
   }
 }
+const solidColliders=[];
 // scattered low cover blocks
 for(const [x,z,w,d,rot] of [[2.9,1.4,2.3,.55,.24],[-3.4,-2.1,2.1,.55,-.38],[.4,-4.5,1.9,.55,.06]]){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
@@ -344,7 +345,6 @@ for(const [x,z,w,d,rot] of [[2.9,1.4,2.3,.55,.24],[-3.4,-2.1,2.1,.55,-.38],[.4,-
   addBoxCollider(x,z,w*.5,d*.5,rot);
 }
 
-const solidColliders=[];
 function addBoxCollider(x,z,hx,hz,rotation=0){solidColliders.push({x,z,hx,hz,rotation});}
 function pointBlocked(x,z,radius=.52){
   if(Math.abs(x)>11.55||Math.abs(z)>11.55)return true;

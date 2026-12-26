@@ -1685,8 +1685,7 @@ function updateEffects(dt){
         const oldLevel=rabbit.level;
         rabbit.level=Math.min(3,1+Math.floor(rabbit.kills/3));
         rabbit.damage=2+rabbit.level;
-        const growthPerKill=.018*Math.pow(rabbit.kills,.38);
-        const scale=1+(.012*rabbit.kills)+(.006*Math.pow(rabbit.kills,2)+growthPerKill*.10*rabbit.kills);rabbit.mesh.scale.setScalar(scale);
+        const scale=1+(rabbit.kills===0?0:.18*Math.pow(rabbit.kills,1.55));rabbit.mesh.scale.setScalar(scale);
         if(rabbit.level>oldLevel&&rabbit.level===3){
           const cx=rabbit.mesh.position.x,cz=rabbit.mesh.position.z;
           spawnExplosionVisual(cx,cz,LEXUS_CRATE_RADIUS,'bomb');

@@ -741,8 +741,8 @@ let bombReadyAt=0,form='jaguar',changeReadyAt=0,jumpCharges=JUMP_MAX,jumpRefresh
 let dashReadyAt=0,shake=0,fxLightTime=0,fxLightMax=.4,fxLightPeak=0,reloadToken=0;
 let walkPhase=0,movingAmt=0,selectedMode='singleplayer',selectedChar='jaguar';
 let p1CharChosen=false,p2CharChosen=false,selectedP1Char='jaguar',selectedP2Char='jaguar';
-const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[],piscioPuddles=[];
-const HUMAN_ACTION_COOLDOWN=8000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=5000,LEXUS_CRATE_DURATION=8000,LEXUS_CRATE_RADIUS=2.8;
+const allies=[],flags=[],glassProjectiles=[],lexusCrates=[],lexusFireballs=[],piscioPuddles=[],lexusRabbits=[];
+const HUMAN_ACTION_COOLDOWN=8000,HUMAN_ALLY_DURATION=10000,LEXUS_ACTION_COOLDOWN=5000,LEXUS_CRATE_DURATION=5000,LEXUS_CRATE_RADIUS=2.8,LEXUS_RABBIT_DAMAGE=2;
 const glassPurpleMat=new THREE.MeshPhysicalMaterial({color:0xb98cff,transparent:true,opacity:.72,roughness:.12,metalness:.05,transmission:.25});
 const liquidPurpleMat=new THREE.MeshStandardMaterial({color:0x6f32ba,emissive:0x35106b,emissiveIntensity:.8,roughness:.25,metalness:.15});
 const allyMat=new THREE.MeshStandardMaterial({color:0x9f74ff,roughness:.55,metalness:.18});
@@ -1057,17 +1057,14 @@ function deployHumanFlag(){
 }
 function createLexusStereo(owner){
   const stereo=new THREE.Group();stereo.position.set(owner.position.x,.06,owner.position.z);stereo.rotation.y=owner.rotation.y;
-  const cabinet=new THREE.MeshStandardMaterial({color:0x171820,roughness:.38,metalness:.28});
-  const grill=new THREE.MeshStandardMaterial({color:0x08090c,roughness:.72,metalness:.48});
-  const accent=new THREE.MeshStandardMaterial({color:0xff3b18,roughness:.32,metalness:.55,emissive:0x771400,emissiveIntensity:.8});
-  addMesh(stereo,new THREE.BoxGeometry(1.55,.95,1.2),cabinet,0,.48,0,false,false,false,false);
-  for(const x of [-.48,.48]){
-    addMesh(stereo,new THREE.CylinderGeometry(.34,.34,.12,20),grill,x,.58,.61,Math.PI/2,0,0,false,false,false,false);
-    addMesh(stereo,new THREE.CylinderGeometry(.16,.16,.13,18),accent,x,.58,.675,Math.PI/2,0,0,false,false,false,false);
-  }
-  addMesh(stereo,new THREE.BoxGeometry(.32,.16,.08),accent,0,.15,.62,false,false,false,false);
-  for(const x of [-.58,-.38,-.18,.02,.22,.42,.62])addMesh(stereo,new THREE.BoxGeometry(.055,.055,.03),grill,x,.86,.62,false,false,false,false);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(LEXUS_CRATE_RADIUS-.12,LEXUS_CRATE_RADIUS,32),new THREE.MeshBasicMaterial({color:0xff7a28,transparent:true,opacity:.52,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;stereo.add(ring);
+  const cardboard=new THREE.MeshStandardMaterial({color:0xb98a52,roughness:.82,metalness:0});
+  const tape=new THREE.MeshStandardMaterial({color:0xd8c39a,roughness:.7,metalness:0});
+  addMesh(stereo,new THREE.BoxGeometry(1.20,.82,1.02),cardboard,0,.41,0,false,false,false,false);
+  addMesh(stereo,new THREE.BoxGeometry(.18,.84,.06),tape,0,.42,.515,false,false,false,false);
+  addMesh(stereo,new THREE.BoxGeometry(.18,.84,.06),tape,0,.42,-.515,false,false,false,false);
+  addMesh(stereo,new THREE.BoxGeometry(.82,.10,.06),tape,0,.83,0,false,false,false,false);
+  for(const x of [-.48,.48])addMesh(stereo,new THREE.BoxGeometry(.12,.18,.025),tape,x,.12,.515,false,false,false,false);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(LEXUS_CRATE_RADIUS-.12,LEXUS_CRATE_RADIUS,32),new THREE.MeshBasicMaterial({color:0xff9a32,transparent:true,opacity:.36,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;stereo.add(ring);
   return {stereo,ring};
 }
 let elevatorAudioContext=null,elevatorNodes=null,elevatorTimer=null;
@@ -1182,10 +1179,30 @@ function stopLexusStereoSound(sound){
   try{sound.bassFilter.disconnect();sound.compressor.disconnect();sound.master.disconnect();}catch{}
   if(!lexusCrates.some(crate=>crate.sound && crate.sound!==sound)){setElevatorMusicIntensity(false);}
 }
+function createLexusRabbit(position){
+  const rabbit=new THREE.Group();rabbit.position.set(position.x,.12,position.z);
+  const white=new THREE.MeshStandardMaterial({color:0xf1eee4,roughness:.72,metalness:0});
+  const pink=new THREE.MeshStandardMaterial({color:0xff9fb4,roughness:.65,metalness:.05});
+  addMesh(rabbit,new THREE.SphereGeometry(.36,12,8),white,0,.42,0,false,false,false,false).scale.set(.82,.75,.92);
+  addMesh(rabbit,new THREE.SphereGeometry(.12,10,6),white,-.17,.82,.02,false,false,false,false);
+  addMesh(rabbit,new THREE.SphereGeometry(.12,10,6),white,.17,.82,.02,false,false,false,false);
+  addMesh(rabbit,new THREE.CapsuleGeometry(.07,.34,4,8),white,-.13,1.02,.02,-.12,0,-.12,false,false,false,false);
+  addMesh(rabbit,new THREE.CapsuleGeometry(.07,.34,4,8),white,.13,1.02,.02,-.12,0,.12,false,false,false,false);
+  addMesh(rabbit,new THREE.SphereGeometry(.025,6,4),pink,-.14,.73,.28,false,false,false,false);
+  addMesh(rabbit,new THREE.SphereGeometry(.025,6,4),pink,.14,.73,.28,false,false,false,false);
+  addMesh(rabbit,new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0x111111}),-.11,.84,.30,false,false,false,false);
+  addMesh(rabbit,new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0x111111}),.11,.84,.30,false,false,false,false);
+  scene.add(rabbit);
+  lexusRabbits.push({mesh:rabbit,level:1,kills:0,damage:LEXUS_RABBIT_DAMAGE,speed:2.25,expires:0,nextHit:0});
+  return rabbit;
+}
+
 function deployLexusCrate(){
   if(!running||form!=='lexus')return;
   const now=performance.now();if(now<bombReadyAt)return;bombReadyAt=now+LEXUS_ACTION_COOLDOWN;updateActionHUD();
-  const {stereo,ring}=createLexusStereo(player);const sound=startLexusStereoSound();scene.add(stereo);lexusCrates.push({mesh:stereo,expires:now+LEXUS_CRATE_DURATION,nextDamage:now+500,x:stereo.position.x,z:stereo.position.z,ring,sound});
+  const {stereo,ring}=createLexusStereo(player);scene.add(stereo);
+  lexusCrates.push({mesh:stereo,expires:now+LEXUS_CRATE_DURATION,x:stereo.position.x,z:stereo.position.z,ring,sound:null});
+  createLexusRabbit(stereo.position);
 }
 function useAction(){if(!running)return;if(form==='kangaroo')kangarooJump();else if(form==='human')deployHumanFlag();else if(form==='lexus')deployLexusCrate();else detonateBomb();}
 function clearEffects(){
@@ -1225,6 +1242,7 @@ function returnToMenu(){
   for(const cup of glassProjectiles){scene.remove(cup.mesh);cup.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}glassProjectiles.length=0;
   for(const ball of lexusFireballs)scene.remove(ball.mesh);lexusFireballs.length=0;
   for(const crate of lexusCrates){stopLexusStereoSound(crate.sound);scene.remove(crate.mesh);crate.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}lexusCrates.length=0;
+  for(const rabbit of lexusRabbits){scene.remove(rabbit.mesh);rabbit.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}lexusRabbits.length=0;
   for(const ally of allies)scene.remove(ally);allies.length=0;
   for(const flag of flags)scene.remove(flag.mesh);flags.length=0;
   clearEffects();
@@ -1332,7 +1350,7 @@ function deployHumanFlagP2(){
 function deployLexusCrateP2(){
   if(!running||player2Form!=='lexus')return;
   const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+LEXUS_ACTION_COOLDOWN;
-  const {stereo,ring}=createLexusStereo(player2);const sound=startLexusStereoSound();scene.add(stereo);lexusCrates.push({mesh:stereo,expires:now+LEXUS_CRATE_DURATION,nextDamage:now+500,x:stereo.position.x,z:stereo.position.z,ring,sound});
+  const {stereo,ring}=createLexusStereo(player2);scene.add(stereo);lexusCrates.push({mesh:stereo,expires:now+LEXUS_CRATE_DURATION,x:stereo.position.x,z:stereo.position.z,ring,sound:null});createLexusRabbit(stereo.position);
 }
 function detonateBombP2(){
   const now=performance.now();if(now<player2BombReadyAt)return;player2BombReadyAt=now+BOMB_COOLDOWN;
@@ -1405,7 +1423,7 @@ const previewData={
   jaguar:['JAGUAR','Arma primaria: lanciarazzi. Colpisce a distanza con esplosioni ad area.\nMossa speciale: bomba che danneggia tutti i nemici nelle vicinanze.'],
   kangaroo:['CANGURO','Arma primaria: carabina a raffica, più precisa ai livelli superiori.\nMossa speciale: salto agile e pooo che esplode quando azionato.'],
   human:['PISCIO','Arma primaria: bicchieri di vetro lanciati, efficaci a breve distanza.\nMossa speciale: bandiera con alleati per 10 secondi, cooldown 8 secondi.'],
-  lexus:['LEXUS','Arma primaria: palle di fuoco esplosive con area crescente.\nMossa speciale: impianto stereo che danneggia i nemici nell’area.']
+  lexus:['LEXUS','Arma primaria: palle di fuoco esplosive con area crescente.\nMossa speciale: scatola che fa uscire un coniglio aggressivo per 5 secondi; aumenta potenza e dimensione coi nemici uccisi, poi esplode.']
 };
 
 const previewScene=new THREE.Scene();
@@ -1610,11 +1628,23 @@ function updateEffects(dt){
     const pulse=1+Math.sin(nowMs*.007)*.05;puddle.rim.scale.setScalar(pulse);puddle.stain.material.opacity=.58+Math.sin(nowMs*.006)*.14;
     if(nowMs>=puddle.expires){scene.remove(puddle.group);puddle.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});piscioPuddles.splice(i,1);}
   }
+  for(let i=lexusRabbits.length-1;i>=0;i--){
+    const rabbit=lexusRabbits[i];
+    let nearest=null,nearestDist=Infinity;
+    for(const e of enemies){const d=rabbit.mesh.position.distanceTo(e.position);if(d<nearestDist){nearest=e;nearestDist=d;}}
+    if(nearest&&nearestDist>.72){const dir=nearest.position.clone().sub(rabbit.mesh.position).setY(0).normalize();rabbit.mesh.position.addScaledVector(dir,rabbit.speed*dt);rabbit.mesh.lookAt(nearest.position.x,rabbit.mesh.position.y,nearest.position.z);}
+    if(nearest&&nearestDist<=1.05&&nowMs>=rabbit.nextHit){rabbit.nextHit=nowMs+520;if(hurtEnemy(nearest,rabbit.damage)){scene.remove(nearest);enemies.splice(enemies.indexOf(nearest),1);onEnemyKilled();rabbit.kills++;rabbit.level=Math.min(3,1+Math.floor(rabbit.kills/3));rabbit.damage=2+rabbit.level;const scale=1+rabbit.level*.12;rabbit.mesh.scale.setScalar(scale);if(rabbit.level===3)rabbit.speed=1.35;updateHUD();}} 
+    rabbit.mesh.position.y=.12+Math.sin(nowMs*.012)*.04;
+  }
   for(let i=lexusCrates.length-1;i>=0;i--){
     const c=lexusCrates[i];
-    if(nowMs>=c.nextDamage){c.nextDamage=nowMs+650;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];const dx=e.position.x-c.x,dz=e.position.z-c.z;if(dx*dx+dz*dz<=LEXUS_CRATE_RADIUS*LEXUS_CRATE_RADIUS){if(hurtEnemy(e,1)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}}}updateHUD();}
     const pulse=1+Math.sin(nowMs*.008)*.06;c.ring.scale.setScalar(pulse);
-    if(nowMs>=c.expires){stopLexusStereoSound(c.sound);scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});lexusCrates.splice(i,1);if(!lexusCrates.length)setElevatorMusicIntensity(false);}
+    if(nowMs>=c.expires){
+      for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];const dx=e.position.x-c.x,dz=e.position.z-c.z;if(dx*dx+dz*dz<=LEXUS_CRATE_RADIUS*LEXUS_CRATE_RADIUS){if(hurtEnemy(e,6)){scene.remove(e);enemies.splice(j,1);onEnemyKilled();}}}
+      spawnExplosion(new THREE.Vector3(c.x,.55,c.z),LEXUS_CRATE_RADIUS,LEXUS_CRATE_RADIUS*.8,false,1,6);
+      for(let r=lexusRabbits.length-1;r>=0;r--){if(lexusRabbits[r].mesh.position.distanceToSquared(new THREE.Vector3(c.x,0,c.z))<LEXUS_CRATE_RADIUS*LEXUS_CRATE_RADIUS){scene.remove(lexusRabbits[r].mesh);lexusRabbits.splice(r,1);}}
+      stopLexusStereoSound(c.sound);scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});lexusCrates.splice(i,1);updateHUD();
+    }
   }
 }
 

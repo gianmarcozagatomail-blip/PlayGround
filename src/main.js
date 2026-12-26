@@ -31,7 +31,26 @@ const coarse=matchMedia('(pointer:coarse)').matches;
 function probeGPU(){try{const c=document.createElement('canvas');const g=c.getContext('webgl2')||c.getContext('webgl');const e=g?.getExtension('WEBGL_debug_renderer_info');const n=String(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'');g?.getExtension('WEBGL_lose_context')?.loseContext();return n;}catch{return '';}}
 const gpuName=probeGPU();
 const softwareGL=/swiftshader|llvmpipe|software|basic render/i.test(gpuName);
-const renderer=new THREE.WebGLRenderer({antialias:!softwareGL,powerPreference:'high-performance'});
+let webglAvailable=true;
+function createRenderer(options={}){
+  try{return new THREE.WebGLRenderer(options);}
+  catch(error){
+    webglAvailable=false;
+    console.warn('WebGL non disponibile: interfaccia e menu restano utilizzabili, ma la scena 3D non verrà renderizzata.',error);
+    const canvas=document.createElement('canvas');
+    canvas.setAttribute('aria-hidden','true');
+    canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 45%,#34433b,#151b22 72%,#09070d)';
+    return {
+      domElement:canvas,
+      capabilities:{getMaxAnisotropy:()=>1},
+      shadowMap:{enabled:false,type:null},
+      setPixelRatio(){},
+      setSize(width,height,updateStyle=true){canvas.width=Math.max(1,Math.floor(width));canvas.height=Math.max(1,Math.floor(height));if(updateStyle){canvas.style.width=`${width}px`;canvas.style.height=`${height}px`;}},
+      setViewport(){},setScissor(){},setScissorTest(){},render(){}
+    };
+  }
+}
+const renderer=createRenderer({antialias:!softwareGL,powerPreference:'high-performance'});
 renderer.setPixelRatio(softwareGL?.62:Math.min(window.devicePixelRatio||1,coarse?1.75:2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=!softwareGL;
@@ -1694,7 +1713,7 @@ const previewData={
 
 const previewScene=new THREE.Scene();
 previewScene.background=new THREE.Color(0x171020);
-const previewRenderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+const previewRenderer=createRenderer({antialias:true,alpha:false});
 previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
 previewRenderer.toneMapping=THREE.ACESFilmicToneMapping;

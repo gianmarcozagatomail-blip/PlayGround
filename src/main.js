@@ -1835,14 +1835,25 @@ function returnToMenu(){
 document.getElementById('exitMenu').addEventListener('click',returnToMenu);
 
 // ---------- Input ----------
-let mouse=new THREE.Vector2(),waveTransition=false,gameToken=0;
+let mouse=new THREE.Vector2(),mouseScreen=new THREE.Vector2(),waveTransition=false,gameToken=0;
 const raycaster=new THREE.Raycaster();
 const rayPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function getMouseAimViewport(){
+  if(selectedMode!=='offline'||isTouchLayout())return {left:0,top:0,width:innerWidth,height:innerHeight,camera};
+  if(innerWidth>=innerHeight){
+    if(mouseScreen.x>=innerWidth/2)return {left:innerWidth/2,top:0,width:innerWidth/2,height:innerHeight,camera:camera2};
+    return {left:0,top:0,width:innerWidth/2,height:innerHeight,camera};
+  }
+  if(mouseScreen.y>=innerHeight/2)return {left:0,top:innerHeight/2,width:innerWidth,height:innerHeight/2,camera};
+  return {left:0,top:0,width:innerWidth,height:innerHeight/2,camera:camera2};
+}
 window.addEventListener('mousemove',e=>{
   if(!running||isTouchLayout())return;
   const rect=renderer.domElement.getBoundingClientRect();
-  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
-  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  mouseScreen.set(e.clientX,e.clientY);
+  const viewport=getMouseAimViewport();
+  mouse.x=((e.clientX-viewport.left)/viewport.width)*2-1;
+  mouse.y=-((e.clientY-viewport.top)/viewport.height)*2+1;
 });
 renderer.domElement.addEventListener('contextmenu',e=>{if(running&&!isTouchLayout())e.preventDefault();});
 renderer.domElement.addEventListener('mousedown',e=>{
@@ -2344,12 +2355,15 @@ function animate(now=performance.now()){
     }
     movingAmt+=((moving?1:0)-movingAmt)*Math.min(1,dt*10);
     if(!touchMode){
-      raycaster.setFromCamera(mouse,camera);
-      const aim=new THREE.Vector3();
-      if(raycaster.ray.intersectPlane(rayPlane,aim)){
-        const dx=aim.x-player.position.x,dz=aim.z-player.position.z;
-        if(Math.hypot(dx,dz)>1){
-          player.rotation.y=Math.atan2(-dx,-dz);
+      const viewport=getMouseAimViewport();
+      if(viewport.camera===camera){
+        mouse.x=((mouseScreen.x-viewport.left)/viewport.width)*2-1;
+        mouse.y=-((mouseScreen.y-viewport.top)/viewport.height)*2+1;
+        raycaster.setFromCamera(mouse,viewport.camera);
+        const aim=new THREE.Vector3();
+        if(raycaster.ray.intersectPlane(rayPlane,aim)){
+          const dx=aim.x-player.position.x,dz=aim.z-player.position.z;
+          if(Math.hypot(dx,dz)>1)player.rotation.y=Math.atan2(-dx,-dz);
         }
       }
     }
@@ -2366,7 +2380,19 @@ function animate(now=performance.now()){
         let boost=player2Form==='vurro'&&player2VurroBoostActive?1.55:1;
         if(player2Form==='melzi')boost*=reversdLevelP2===1?1.25:reversdLevelP2===2?1.35:1.45;
         move2.normalize().multiplyScalar(7*boost*dt);moveBlocked(player2,move2,.52);
-        const face=-Math.atan2(move2.z,move2.x)-Math.PI/2;player2.rotation.y=face;
+      }
+      if(!touchMode&&selectedMode==='offline'){
+        const viewport=getMouseAimViewport();
+        if(viewport.camera===camera2){
+          mouse.x=((mouseScreen.x-viewport.left)/viewport.width)*2-1;
+          mouse.y=-((mouseScreen.y-viewport.top)/viewport.height)*2+1;
+          raycaster.setFromCamera(mouse,viewport.camera);
+          const aim=new THREE.Vector3();
+          if(raycaster.ray.intersectPlane(rayPlane,aim)){
+            const dx=aim.x-player2.position.x,dz=aim.z-player2.position.z;
+            if(Math.hypot(dx,dz)>1)player2.rotation.y=Math.atan2(-dx,-dz);
+          }
+        }
       }
       const targetCam2=player2.position.clone().add(cameraOffset());
       camera2.position.lerp(targetCam2,1-Math.pow(.0015,dt));camera2.lookAt(player2.position.x,1,player2.position.z);

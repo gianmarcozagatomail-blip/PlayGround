@@ -1001,7 +1001,7 @@ function spawnWave(){const t=document.getElementById('waveText');t.textContent='
 
 // ---------- Combat state & effects ----------
 let enemies=[],bullets=[],explosions=[],poops=[],smokes=[],fires=[],sparks=[],casings=[],muzzleFlashes=[],scorches=[],vurroScarves=[];
-let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0;
+let running=false,wave=1,score=0,hp=100,ammo=30,reserve=180,reloading=false,weapon=0,lastShot=0,keys={},kills=0,weaponLevel=0,freeArena=false;
 let player2BombReadyAt=0,player2ChangeReadyAt=0,player2VurroBoostActive=false;
 let reversdKillsP1=0,reversdKillsP2=0,reversdLevelP1=0,reversdLevelP2=0;
 let reversdHitNextP1=0,reversdHitNextP2=0;
@@ -1764,6 +1764,7 @@ function endGame(win){
   document.getElementById('optionsSelect').style.display='none';
   const card=p.querySelector('.card');
   card.querySelector('#panelPlayAgain')?.remove();
+  card.querySelector('#panelStayArena')?.remove();
   card.querySelector('#panelExitMenu')?.remove();
   card.querySelector('.endGameActions')?.remove();
 
@@ -1771,7 +1772,27 @@ function endGame(win){
   actions.className='endGameActions';
   actions.style.display='flex';
   actions.style.justifyContent='center';
+  actions.style.flexWrap='wrap';
   actions.style.gap='10px';
+
+  if(win){
+    const stay=document.createElement('button');
+    stay.type='button';
+    stay.id='panelStayArena';
+    stay.textContent='RESTa Nell\'Arena'.replace('RESTa','RESTA');
+    stay.addEventListener('click',()=>{
+      const panel=document.getElementById('panel');
+      panel.style.display='none';
+      document.getElementById('exitMenu').style.display='block';
+      running=true;
+      freeArena=true;
+      waveTransition=false;
+      gameToken++;
+      document.getElementById('waveText').textContent='ARENA LIBERA';
+      setTimeout(()=>{if(running)document.getElementById('waveText').textContent='';},2200);
+    });
+    actions.appendChild(stay);
+  }
 
   const action=document.createElement('button');
   action.type='button';
@@ -1798,7 +1819,7 @@ function endGame(win){
 }
 
 function returnToMenu(){
-  running=false;gameToken++;waveTransition=false;jumpState.active=false;avatar.position.y=0;
+  running=false;freeArena=false;gameToken++;waveTransition=false;jumpState.active=false;avatar.position.y=0;
   document.exitPointerLock?.();
   reloadToken++;reloading=false;player2Reloading=false;keys={};
 
@@ -1816,6 +1837,7 @@ function returnToMenu(){
   p.querySelector('h1').innerHTML='il mio prod<br>è ghey';
   p.querySelector('p').textContent='scegli la modalità di gioco';
   document.getElementById('panelPlayAgain')?.remove();
+  document.getElementById('panelStayArena')?.remove();
   document.getElementById('panelExitMenu')?.remove();
   p.querySelector('.endGameActions')?.remove();
   p.querySelectorAll('button').forEach(button=>{
@@ -2152,7 +2174,7 @@ function startSelectedGame(){
   const p=document.getElementById('panel');p.style.display='none';
   document.getElementById('panelPlayAgain')?.remove();
   document.getElementById('exitMenu').style.display='block';
-  running=true;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;weaponLevel=0;
+  running=true;freeArena=false;wave=1;score=0;hp=100;ammo=30;reserve=180;weapon=0;kills=0;weaponLevel=0;
   reversdKillsP1=0;reversdKillsP2=0;reversdLevelP1=0;reversdLevelP2=0;
   const p1Selected=selectedMode==='offline'?selectedP1Char:selectedChar;
   const p2Selected=selectedMode==='offline'?selectedP2Char:p1Selected;
@@ -2560,7 +2582,7 @@ function animate(now=performance.now()){
         for(const e of enemies){const dx=e.position.x-p.x,dz=e.position.z-p.z;if(dx*dx+dz*dz<=POOP_RADIUS*POOP_RADIUS){triggerPoop(k);break;}}
       }
     }
-    if(!waveTransition&&!enemies.length&&running){
+    if(!freeArena&&!waveTransition&&!enemies.length&&running){
       if(wave>=3){score+=1000;updateHUD();endGame(true);}
       else{
         waveTransition=true;wave++;reserve+=45;updateHUD();

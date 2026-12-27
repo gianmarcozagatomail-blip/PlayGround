@@ -395,7 +395,7 @@ function animateMammothImpact(obstacle,entity){
   const localX=dx*Math.cos(rot)-dz*Math.sin(rot);
   const localZ=dx*Math.sin(rot)+dz*Math.cos(rot);
   mammothFalls.push({
-    mesh:obstacle.mesh,elapsed:0,duration:.72,
+    mesh:obstacle.mesh,elapsed:0,duration:1.05,
     axis:Math.abs(localX)>=Math.abs(localZ)?'z':'x',
     direction:Math.abs(localX)>=Math.abs(localZ)?Math.sign(localX||1):-Math.sign(localZ||1),
     startPositionX:obstacle.mesh.position.x,startPositionY:obstacle.mesh.position.y,startPositionZ:obstacle.mesh.position.z,
@@ -1208,6 +1208,21 @@ function hurtEnemy(e,dmg){
   for(const m of e.userData.flashMats){m.emissive.setHex(0xffb36a);m.emissiveIntensity=1.35;}
   return e.userData.hp<=0;
 }
+function setReversdProgress(owner){
+  const isP2=owner==='p2';
+  if(isP2){
+    if(player2Form!=='melzi')return;
+    reversdKillsP2++;
+    reversdLevelP2=reversdKillsP2>=30?3:reversdKillsP2>=20?2:reversdKillsP2>=10?1:0;
+  }else{
+    if(form!=='melzi')return;
+    reversdKillsP1++;
+    reversdLevelP1=reversdKillsP1>=30?3:reversdKillsP1>=20?2:reversdKillsP1>=10?1:0;
+  }
+  // Aggiorna modello e HUD nello stesso momento del nuovo livello, senza frame intermedi.
+  updateReversdModel(owner);
+  updateHUD();
+}
 function onEnemyKilled(owner='p1'){
   kills++;
   const ownerIsReversd=(owner==='p2'?player2Form==='melzi':form==='melzi');
@@ -1219,15 +1234,9 @@ function onEnemyKilled(owner='p1'){
   hp=Math.min(100,hp+heal);
   score+=100*wave;
   if(owner==='p2'){
-    if(player2Form==='melzi'){
-      reversdKillsP2++;
-      reversdLevelP2=reversdKillsP2>=30?3:reversdKillsP2>=20?2:reversdKillsP2>=10?1:0;
-      updateReversdModel('p2');
-    }
-  }else if(form==='melzi'){
-    reversdKillsP1++;
-    reversdLevelP1=reversdKillsP1>=30?3:reversdKillsP1>=20?2:reversdKillsP1>=10?1:0;
-    updateReversdModel('p1');
+    setReversdProgress('p2');
+  }else{
+    setReversdProgress('p1');
   }
   const level=Math.min(3,Math.floor(kills/10));
   if(level>weaponLevel){
@@ -2219,12 +2228,13 @@ function updateEffects(dt){
     fall.elapsed=Math.min(fall.duration,fall.elapsed+dt);
     const t=fall.elapsed/fall.duration;
     const eased=t*t*(3-2*t);
-    const angle=fall.direction*eased*Math.PI*.78;
+    const angle=fall.direction*eased*Math.PI*1.18;
     if(fall.axis==='z')fall.mesh.rotation.z=fall.startRotationZ+angle;
     else fall.mesh.rotation.x=fall.startRotationX+angle;
-    fall.mesh.position.x=fall.startPositionX+(fall.axis==='z'?fall.direction*eased*.16:0);
-    fall.mesh.position.z=fall.startPositionZ+(fall.axis==='x'?fall.direction*eased*.16:0);
-    fall.mesh.position.y=Math.max(.08,fall.startPositionY-eased*.95);
+    fall.mesh.rotation.y+=dt*(fall.direction*1.35);
+    fall.mesh.position.x=fall.startPositionX+(fall.axis==='z'?fall.direction*eased*.46:0);
+    fall.mesh.position.z=fall.startPositionZ+(fall.axis==='x'?fall.direction*eased*.46:0);
+    fall.mesh.position.y=Math.max(-.18,fall.startPositionY+eased*.36-Math.sin(Math.PI*t)*.18-eased*.78);
     if(fall.elapsed>=fall.duration){
       scene.remove(fall.mesh);
       mammothFalls.splice(i,1);
